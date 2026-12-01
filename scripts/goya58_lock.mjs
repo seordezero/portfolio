@@ -43,6 +43,9 @@ fs.mkdirSync(out, { recursive: true });
 for (const f of ['data.json', 'model.bin', 'oscar.glb', 'contexto.json', 'planos.pdf'].filter(f => fs.existsSync(path.join(src, f)))) await put(f + '.enc', fs.readFileSync(path.join(src, f)));
 fs.cpSync(path.join(src, 'img'), path.join(out, 'img'), { recursive: true });
 for (const f of fs.readdirSync(path.join(src, 'img'), { recursive: true })) keep.add(path.resolve(out, 'img', f));
+// three.js r160, hosted with the site (ad blockers flag the public CDNs): plain, it is a public library
+fs.cpSync(path.join(src, 'lib'), path.join(out, 'lib'), { recursive: true });
+for (const f of fs.readdirSync(path.join(src, 'lib'), { recursive: true })) keep.add(path.resolve(out, 'lib', f));
 // room renders, process images and the lighting HDRI: published only encrypted, all read through getBuf
 for (const dir of ['renders', 'proceso', 'docs', 'arte', 'env']) {
   if (!fs.existsSync(path.join(src, dir))) continue;
