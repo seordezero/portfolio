@@ -1,6 +1,6 @@
 ---
 import { copy, type Lang } from "./copy";
-import { images } from "./images";
+import { images, interludes, feralGrid, feralUrl } from "./images";
 import { projects } from "../../data/projects";
 
 interface Props { lang: Lang }
@@ -29,6 +29,7 @@ const h1 = t.h1.replace("&shy;", "");
     <nav aria-label={t.indexTitle}>
       {t.families.map((f) => <a href={`#${f.id}`}>{f.title}</a>)}
       <a href="#obra">{t.workTitle}</a>
+      <a href="#feral">{t.feral.title}</a>
       <a href="#pedido">{t.orderLabel}</a>
       <a href={t.other.href} lang={t.other.label.toLowerCase()} aria-label={t.other.name}>{t.other.label}</a>
     </nav>
@@ -41,6 +42,8 @@ const h1 = t.h1.replace("&shy;", "");
       <ul class="open__lines">{t.lines.map((l) => <li>{l}</li>)}</ul>
       <a class="open__order" href={t.order}>{t.orderLabel}, {t.orderNote}</a>
     </section>
+
+    <div class="interlude" style={`background-image:url(${interludes[0]})`} aria-hidden="true"></div>
 
     <section class="index" aria-label={t.indexTitle}>
       {t.families.map((f) => (
@@ -62,7 +65,7 @@ const h1 = t.h1.replace("&shy;", "");
       ))}
     </section>
 
-    {t.families.map((f) => (
+    {t.families.map((f, i) => (<>
       <section class="family" id={f.id} aria-labelledby={`fam-${f.id}`}>
         <header class="family__head">
           <h2 id={`fam-${f.id}`}>{f.title}</h2>
@@ -70,10 +73,12 @@ const h1 = t.h1.replace("&shy;", "");
         </header>
         {f.refs.map((r) => (
           <article class="plate" id={r.id} aria-labelledby={`h-${r.id}`}>
-            <figure class="plate__fig">
-              <img src={images[r.id].src} alt="" loading="lazy" />
-              <figcaption>{images[r.id].caption}</figcaption>
-            </figure>
+            {images[r.id] && (
+              <figure class="plate__fig">
+                <img src={images[r.id].src} alt="" loading="lazy" />
+                <figcaption>{images[r.id].caption}</figcaption>
+              </figure>
+            )}
             <div class="plate__text">
               <h3 id={`h-${r.id}`}><span>{r.ref}</span>{r.name}</h3>
               <p>{r.line}</p>
@@ -86,7 +91,8 @@ const h1 = t.h1.replace("&shy;", "");
           </article>
         ))}
       </section>
-    ))}
+      {interludes[i + 1] && <div class="interlude" style={`background-image:url(${interludes[i + 1]})`} aria-hidden="true"></div>}
+    </>))}
 
     <section class="family" id="obra" aria-labelledby="fam-obra">
       <header class="family__head">
@@ -104,6 +110,16 @@ const h1 = t.h1.replace("&shy;", "");
           </li>
         ))}
       </ol>
+    </section>
+
+    <section class="family" id="feral" aria-labelledby="fam-feral">
+      <header class="family__head">
+        <h2 id="fam-feral">{t.feral.title}</h2>
+        <p>{t.feral.note} <a class="feral__link" href={feralUrl} rel="noopener noreferrer">{t.feral.link}</a></p>
+      </header>
+      <a class="feral" href={feralUrl} rel="noopener noreferrer" aria-label={t.feral.link}>
+        {feralGrid.map((src) => <img src={src} alt="" loading="lazy" />)}
+      </a>
     </section>
 
     <section class="family" id="pedido" aria-labelledby="fam-pedido">
@@ -226,6 +242,11 @@ const h1 = t.h1.replace("&shy;", "");
   .plate dt { color: var(--muted); }
   .plate__link { display: inline-block; margin-top: 18px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
+  .interlude { height: 88svh; margin: 14vh calc(-1 * var(--gut)) 0; background: #111 center / cover no-repeat fixed; }
+  .feral { display: block; columns: 3; column-gap: 20px; padding-top: 8vh; }
+  .feral:hover { text-decoration: none; }
+  .feral img { width: 100%; display: block; margin-bottom: 20px; break-inside: avoid; }
+  .feral__link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .work { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 20px; padding-top: 8vh; }
   .work a { display: grid; gap: 2px; }
   .work img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; margin-bottom: 10px; }
@@ -250,7 +271,8 @@ const h1 = t.h1.replace("&shy;", "");
     .plate:nth-of-type(n) .plate__fig { grid-column: 1 / -1; }
     .irow { grid-template-columns: 32px 1fr auto; row-gap: 2px; }
     .irow__line { grid-column: 2 / -1; grid-row: 2; }
-    .work { grid-template-columns: 1fr 1fr; }
+    .work, .feral { grid-template-columns: 1fr 1fr; columns: 2; }
+    .interlude { height: 60svh; background-attachment: scroll; }
     .foot p { grid-column: 1 / -1; margin-bottom: 12px; }
     .foot a { grid-column: 1 / -1; justify-self: start; }
   }

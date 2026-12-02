@@ -177,6 +177,11 @@ export function copy(lang: Lang) {
     lines: es
       ? ["Desarrollo de herramientas para automatizar procesos de diseño y visualización", "Consultoría", "Cursos"]
       : ["Tools that automate design and visualisation processes", "Consultancy", "Courses"],
+    feral: {
+      title: "Feral Taxonomy",
+      note: es ? "Serie de imágenes hechas en Midjourney." : "An image series made in Midjourney.",
+      link: es ? "@feral_taxonomy en Instagram" : "@feral_taxonomy on Instagram",
+    },
     orderLabel: es ? "Contacto" : "Contact",
     orderNote: es ? "primera conversación de 30 minutos" : "initial 30-minute conversation",
     order,
