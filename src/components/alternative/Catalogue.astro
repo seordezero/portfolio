@@ -1,22 +1,13 @@
 ---
 import { copy, type Lang } from "./copy";
-import { drawings } from "./drawings";
+import { images } from "./images";
 import { projects } from "../../data/projects";
 
 interface Props { lang: Lang }
 const t = copy(Astro.props.lang);
 const work = [...projects].sort((a, b) => b.year - a.year);
-// Colours from the main site's palette (src/data/colors.ts): one pair per family.
-const famColor: Record<string, [string, string]> = {
-  instrumentos: ["#1b2ed6", "#ffffff"],
-  servicios: ["#f2b705", "#111110"],
-  arquitectura: ["#e2231a", "#ffffff"],
-  obra: ["#111110", "#ffffff"],
-};
-const fam = (id: string) => `--fam:${famColor[id][0]};--fam-ink:${famColor[id][1]};`;
 const pad = (n: number) => String(n).padStart(2, "0");
-const svg = (id: string) =>
-  `<svg viewBox="0 0 600 200" aria-hidden="true" focusable="false">${drawings[id]}</svg>`;
+const h1 = t.h1.replace("&shy;", "");
 ---
 
 <!DOCTYPE html>
@@ -30,372 +21,229 @@ const svg = (id: string) =>
   <link rel="alternate" hreflang={t.lang === "es" ? "en" : "es"} href={t.other.href} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <a class="skip" href="#indice">{t.indexTitle}</a>
+  <header class="top">
+    <a href="/">Sebastián Ortiz de Zevallos</a>
+    <nav aria-label={t.indexTitle}>
+      {t.families.map((f) => <a href={`#${f.id}`}>{f.title}</a>)}
+      <a href="#obra">{t.workTitle}</a>
+      <a href="#pedido">{t.orderLabel}</a>
+      <a href={t.other.href} lang={t.other.label.toLowerCase()} aria-label={t.other.name}>{t.other.label}</a>
+    </nav>
+  </header>
 
-  <div class="book">
-    <header class="cover">
-      <p class="cover__run"><a href="/">Sebastián Ortiz de Zevallos</a><span>{t.catalogue}</span><a class="cover__lang" href={t.other.href} lang={t.other.label.toLowerCase()} aria-label={t.other.name}>{t.other.label}</a></p>
-      <div class="cover__main">
-        <h1 set:html={t.h1} />
-        <p class="cover__thesis">{t.thesis}</p>
-      </div>
-      <div class="cover__order">
-        <a class="order" href={t.order}>
-          <span>{t.orderLabel}</span>
-          <span class="order__note">{t.orderNote}</span>
-        </a>
-        <p class="cover__sig">Madrid · Lima</p>
-      </div>
-    </header>
+  <main>
+    <section class="open">
+      <h1>{h1}</h1>
+      <p class="open__thesis">{t.thesis}</p>
+      <a class="open__order" href={t.order}>{t.orderLabel}, {t.orderNote}</a>
+    </section>
 
-    <main class="pages">
-      <nav class="bar" aria-label={t.indexTitle}>
-        <span>{t.indexTitle}</span>
-        <a href={t.other.href} hreflang={t.other.label.toLowerCase()} lang={t.other.label.toLowerCase()} aria-label={t.other.name}>{t.other.label}</a>
-      </nav>
-
-      <section class="index" id="indice" aria-label={t.indexTitle}>
-        {t.families.map((f) => (
-          <div class="index__family" style={fam(f.id)}>
-            <h2 class="index__fam">{t.familyLabel} {f.n} · {f.title}</h2>
-            <ol>
-              {f.refs.map((r) => (
-                <li>
-                  <a class="irow" href={`#${r.id}`}>
-                    <span class="irow__ref">{r.ref}</span>
-                    <span class="irow__name">{r.name}</span>
-                    <span class="irow__draw" set:html={svg(r.drawing)} />
-                    <span class={`tag tag--${r.state}`}>{t.states[r.state]}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))}
-        <div class="index__family" style={fam("obra")}>
-          <h2 class="index__fam">{t.familyLabel} 3 · {t.workTitle}</h2>
+    <section class="index" aria-label={t.indexTitle}>
+      {t.families.map((f) => (
+        <div class="index__group">
+          <h2>{f.title}</h2>
           <ol>
-            <li>
-              <a class="irow" href="#obra">
-                <span class="irow__ref">30</span>
-                <span class="irow__name">{t.workTitle}</span>
-                <span class="irow__count">{work.length}</span>
-                <span class="tag tag--public">{t.states.public}</span>
-              </a>
-            </li>
+            {f.refs.map((r) => (
+              <li>
+                <a class="irow" href={`#${r.id}`}>
+                  <span class="irow__ref">{r.ref}</span>
+                  <span class="irow__name">{r.name}</span>
+                  <span class="irow__line">{r.line}</span>
+                  <span class="irow__state">{t.states[r.state]}</span>
+                </a>
+              </li>
+            ))}
           </ol>
         </div>
-      </section>
-
-      {t.families.map((f) => (
-        <section class="family" id={f.id} style={fam(f.id)} aria-labelledby={`fam-${f.id}`}>
-          <div class="family__band">
-            <h2 id={`fam-${f.id}`}>{f.title}</h2>
-            <p>{f.note}</p>
-          </div>
-          {f.refs.map((r) => (
-            <article class="plate" id={r.id} aria-labelledby={`h-${r.id}`}>
-              <div class="plate__head">
-                <span class="plate__ref">{r.ref}</span>
-                <h3 id={`h-${r.id}`}>{r.name}</h3>
-                <span class={`tag tag--${r.state}`}>{t.states[r.state]}</span>
-              </div>
-              <p class="plate__line">{r.line}</p>
-              <figure class="plate__draw" set:html={svg(r.drawing)} />
-              <dl class="spec">
-                {r.spec.map(([k, v]) => (
-                  <div><dt>{k}</dt><dd>{v}</dd></div>
-                ))}
-              </dl>
-              {r.link && (
-                <a class="plate__link" href={r.link.href}>{r.link.label} <svg class="arrow" viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M16 1l6 5-6 5"/></svg></a>
-              )}
-            </article>
-          ))}
-        </section>
       ))}
+    </section>
 
-      <section class="family" id="obra" style={fam("obra")} aria-labelledby="fam-obra">
-        <div class="family__band">
-          <h2 id="fam-obra">{t.workTitle}</h2>
-          <p>{t.workNote}</p>
-        </div>
-        <ol class="work">
-          {work.map((p, i) => (
-            <li>
-              <a class="work__item" href={`/projects/${p.slug}`}>
-                <img src={`/images/${p.slug}/thumb/${pad(p.cover ?? 1)}.jpg`} alt="" width="512" height="512" loading="lazy" />
-                <span class="work__ref">{31 + i}</span>
-                <span class="work__name">{p.title}</span>
-                <span class="work__meta">{p.year} · {p.subtitle}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
+    {t.families.map((f) => (
+      <section class="family" id={f.id} aria-labelledby={`fam-${f.id}`}>
+        <header class="family__head">
+          <h2 id={`fam-${f.id}`}>{f.title}</h2>
+          <p>{f.note}</p>
+        </header>
+        {f.refs.map((r) => (
+          <article class="plate" id={r.id} aria-labelledby={`h-${r.id}`}>
+            <figure class="plate__fig">
+              <img src={images[r.id].src} alt="" loading="lazy" />
+              <figcaption>{images[r.id].caption}</figcaption>
+            </figure>
+            <div class="plate__text">
+              <h3 id={`h-${r.id}`}><span>{r.ref}</span>{r.name}</h3>
+              <p>{r.line}</p>
+              <dl>
+                {r.spec.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
+                <div><dt>{t.lang === "es" ? "Estado" : "Status"}</dt><dd>{t.states[r.state]}</dd></div>
+              </dl>
+              {r.link && <a class="plate__link" href={r.link.href}>{r.link.label}</a>}
+            </div>
+          </article>
+        ))}
       </section>
+    ))}
 
-      <section class="slip" id="pedido" aria-labelledby="slip-h">
-        <h2 id="slip-h">{t.slip.title}</h2>
-        <div class="slip__line">
-          <span>{t.slip.item}</span>
-          <span class="slip__dots" aria-hidden="true"></span>
-          <span>{t.slip.price}</span>
-        </div>
-        <p class="slip__body">{t.slip.body}</p>
-        <a class="order order--ink" href={t.order}>
-          <span>{t.orderLabel}</span>
-          <span class="order__note">{t.slip.mail}</span>
-        </a>
-        <p class="slip__links">
-          <a href="https://www.linkedin.com/in/sebasti%C3%A1n-ortiz-de-zevallos-rodrigo-87b0211ba/" rel="noopener noreferrer">LinkedIn</a>
-          <a href="https://github.com/seordezero" rel="noopener noreferrer">GitHub</a>
-          <span>{t.slip.based}</span>
+    <section class="family" id="obra" aria-labelledby="fam-obra">
+      <header class="family__head">
+        <h2 id="fam-obra">{t.workTitle}</h2>
+        <p>{t.workNote}</p>
+      </header>
+      <ol class="work">
+        {work.map((p) => (
+          <li>
+            <a href={`/projects/${p.slug}`}>
+              <img src={`/images/${p.slug}/thumb/${pad(p.cover ?? 1)}.jpg`} alt="" width="512" height="512" loading="lazy" />
+              <span>{p.title}</span>
+              <span class="muted">{p.year}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="family" id="pedido" aria-labelledby="fam-pedido">
+      <header class="family__head">
+        <h2 id="fam-pedido">{t.orderLabel}</h2>
+        <p>{t.slip.item}. {t.slip.price}.</p>
+      </header>
+      <div class="contact">
+        <p class="contact__body">{t.slip.body}</p>
+        <p><a href={t.order}>{t.slip.mail}</a></p>
+        <p class="muted">
+          <a href="https://www.linkedin.com/in/sebasti%C3%A1n-ortiz-de-zevallos-rodrigo-87b0211ba/" rel="noopener noreferrer">LinkedIn</a>,
+          <a href="https://github.com/seordezero" rel="noopener noreferrer">GitHub</a>.
+          {t.slip.based}.
         </p>
-      </section>
+      </div>
+    </section>
+  </main>
 
-      <footer class="colophon">
-        <p>{t.about}</p>
-        <a href="/">{t.classic}</a>
-      </footer>
-    </main>
-  </div>
+  <footer class="foot">
+    <p>{t.about}</p>
+    <a href="/">{t.classic}</a>
+  </footer>
 </body>
 </html>
 
 <style is:global>
   :root {
-    --green: #0c7a37; /* colors.ts #0f8a3d, one step deeper so paper text passes 4.5:1 */
-    --fam: var(--green);
-    --fam-ink: #ffffff;
-    --display: "Archivo Black", sans-serif;
-    --serif: "EB Garamond", Georgia, serif;
-    --italic: "Playfair Display", Georgia, serif;
-    --mono: "JetBrains Mono", ui-monospace, monospace;
-    --ink: #111110;
-    --paper: #f4f1ea;
-    --rule: #121412;
-    --muted: #4a514b;
-    --wide: 125;
-    --narrow: 62;
+    --ink: #111;
+    --muted: #6f6f6f;
+    --line: #d9d9d6;
+    --ground: #fbfbfa;
+    --gut: clamp(20px, 3vw, 40px);
     color-scheme: light;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; scroll-padding-top: 64px; scrollbar-color: var(--green) var(--paper); }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
   body {
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--serif);
-    font-size: 19px;
-    line-height: 1.45;
+    background: var(--ground); color: var(--ink);
+    font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px; line-height: 1.5; font-weight: 400;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
-  ::selection { background: var(--green); color: var(--paper); }
-  a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1.5px; }
-  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+  ::selection { background: var(--ink); color: var(--ground); }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  :focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
   ol { list-style: none; }
+  h1, h2, h3 { font-weight: 400; font-size: inherit; }
+  .muted { color: var(--muted); }
 
-  .skip { position: absolute; left: -9999px; }
-  .skip:focus { left: 12px; top: 12px; z-index: 9; background: var(--ink); color: var(--paper); padding: 10px 14px; }
+  .top {
+    position: sticky; top: 0; z-index: 2; background: var(--ground);
+    display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+    padding: 20px var(--gut);
+  }
+  .top nav { display: flex; gap: 22px; flex-wrap: wrap; }
 
-  .book { display: grid; grid-template-columns: minmax(400px, 40%) 1fr; }
+  main, .foot { padding: 0 var(--gut); }
 
-  /* ---- cover: the green field ---------------------------------------- */
-  .cover {
-    position: sticky; top: 0; height: 100vh; height: 100svh;
-    container-type: inline-size;
-    background: var(--green); color: var(--paper);
-    padding: clamp(28px, 3.2vw, 48px);
-    display: grid; grid-template-rows: auto 1fr auto; gap: 24px;
+  /* opening: one sentence and a lot of air */
+  .open {
+    min-height: min(calc(100svh - 64px), 960px);
+    display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px;
+    align-content: end; padding-bottom: 12vh;
   }
-  .cover ::selection { background: var(--paper); color: var(--green); }
-  .cover :focus-visible { outline-color: var(--paper); }
-  .cover__run, .cover__sig {
-    font-family: var(--mono); font-size: 12px;
-    letter-spacing: 0.08em; text-transform: uppercase;
-    display: grid; gap: 10px;
+  .open h1 { grid-column: 1 / -1; color: var(--muted); margin-bottom: 18px; }
+  .open__thesis {
+    grid-column: 1 / span 8;
+    font-size: clamp(26px, 3.2vw, 46px); line-height: 1.12; letter-spacing: -0.02em;
+    text-wrap: balance;
   }
-  .cover__run a { text-decoration: none; }
-  .cover__lang { display: none; }
-  .cover__main { align-self: center; }
-  .cover h1 {
-    font-family: var(--display); font-weight: 400; text-transform: uppercase;
-    font-size: clamp(40px, 12.5cqi, 104px); line-height: 0.88; letter-spacing: -0.02em;
-    hyphens: manual; text-wrap: balance;
-  }
-  .cover__thesis { margin-top: 28px; font-family: var(--italic); font-style: italic; font-size: clamp(20px, 1.7vw, 26px); line-height: 1.3; max-width: 28ch; }
-  .cover__order { display: grid; gap: 18px; justify-items: start; }
+  .open__order { grid-column: 1 / -1; margin-top: 36px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 
-  .order {
-    display: inline-grid; gap: 2px;
-    background: var(--ink); color: var(--paper); text-decoration: none;
-    padding: 18px 24px 16px;
-    font-family: var(--display); font-size: 18px; text-transform: uppercase; line-height: 1.1;
-    transition: background-color .25s cubic-bezier(.16,1,.3,1), transform .25s cubic-bezier(.16,1,.3,1);
-  }
-  .order__note { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; text-transform: none; opacity: .8; }
-  .order:hover { background: #000; transform: translateY(-2px); }
-  .order--ink { background: var(--ink); }
-
-  /* ---- right pages ------------------------------------------------------ */
-  .pages { min-width: 0; padding: 0 clamp(24px, 3.6vw, 56px) 0; }
-  .bar {
-    position: sticky; top: 0; z-index: 3; background: var(--paper);
-    margin: 0 calc(-1 * clamp(24px, 3.6vw, 56px)); padding-inline: clamp(24px, 3.6vw, 56px);
-    display: flex; justify-content: space-between; align-items: center;
-    padding-block: 22px 10px; border-bottom: 3px solid var(--rule);
-    font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
-  }
-  .bar a { text-decoration: none; border: 1.5px solid var(--ink); padding: 4px 10px; }
-  .bar a:hover { background: var(--ink); color: var(--paper); }
-
-  .index { padding: 18px 0 72px; }
-  .index__family + .index__family { margin-top: 22px; }
-  .index__fam {
-    font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: 0.1em;
-    text-transform: uppercase; color: var(--ink); padding: 6px 0; display: flex; align-items: center; gap: 10px;
-  }
-  .index__fam::before { content: ""; width: 14px; height: 14px; background: var(--fam); }
+  /* index: a plain list */
+  .index { padding-bottom: 8vh; }
+  .index__group { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; border-top: 1px solid var(--ink); padding-top: 10px; margin-top: 56px; }
+  .index__group h2 { grid-column: 1 / span 3; }
+  .index__group ol { grid-column: 4 / -1; }
   .irow {
-    display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(96px, 180px) 132px;
-    align-items: center; gap: 18px;
-    padding: 10px 0; border-bottom: 1px solid var(--rule);
-    text-decoration: none;
+    display: grid; grid-template-columns: 40px 1.1fr 2fr 120px; column-gap: 20px; align-items: center;
+    padding: 9px 0; border-bottom: 1px solid var(--line);
   }
-  .index li:first-child .irow { border-top: 1px solid var(--rule); }
-  .irow__ref { justify-self: start; font-family: var(--mono); font-size: 26px; line-height: 1; background: var(--fam); color: var(--fam-ink); padding: 4px 7px 3px; }
-  .irow__name { font-family: var(--display); font-size: clamp(17px, 1.5vw, 24px); text-transform: uppercase; line-height: 1.05; letter-spacing: -0.01em; }
-  .irow__draw, .irow__count { height: 48px; }
-  .irow__count { font-family: var(--mono); font-size: 30px; line-height: 48px; color: var(--muted); }
-  .irow__draw svg { width: 100%; height: 100%; }
-  .irow__draw path { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-  .irow__draw path[pathLength] { stroke-dasharray: 1; stroke-dashoffset: 0; }
-  .irow__draw .g { fill: var(--fam); stroke: none; }
-  .irow:hover .irow__ref, .irow:focus-visible .irow__ref { background: var(--ink); color: var(--paper); }
-  .irow:hover, .irow:focus-visible { background: linear-gradient(var(--fam), var(--fam)) left bottom / 100% 3px no-repeat; }
+  .irow:hover { text-decoration: none; }
+  .irow__ref, .irow__state, .irow__line { color: var(--muted); }
+  .irow:hover .irow__name, .irow:focus-visible .irow__name { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
-  /* The signature move: the drawing is drawn as the row is read. */
-  @media (prefers-reduced-motion: no-preference) {
-    .irow:hover .irow__draw path[pathLength],
-    .irow:focus-visible .irow__draw path[pathLength] { animation: draw .9s cubic-bezier(.16,1,.3,1) both; }
-    .irow:hover .irow__draw .g, .irow:focus-visible .irow__draw .g { animation: ink .5s .5s both; }
-  }
-  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-  @keyframes ink { from { opacity: 0; } to { opacity: 1; } }
+  /* families and plates */
+  .family { padding-top: 14vh; }
+  .family__head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; border-top: 1px solid var(--ink); padding-top: 10px; }
+  .family__head h2 { grid-column: 1 / span 3; }
+  .family__head p { grid-column: 4 / span 6; color: var(--muted); }
 
-  .tag {
-    justify-self: end; white-space: nowrap;
-    font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
-    border: 1.5px solid var(--ink); padding: 5px 9px 4px;
-  }
-  .tag--public { background: var(--ink); color: var(--paper); }
-  .tag--open { background: var(--fam); border-color: var(--fam); color: var(--fam-ink); }
-  .tag--locked { border-style: solid; }
-  .tag--demo { border-style: dashed; }
-  .tag--soon { border-color: var(--muted); color: var(--muted); border-style: dotted; }
+  .plate { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; padding: 10vh 0 4vh; }
+  .plate__fig { margin: 0; grid-column: 4 / -1; }
+  .plate__fig img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+  .plate__fig figcaption { margin-top: 8px; color: var(--muted); }
+  /* Cargo-like drift: each plate sets its image at a different place and scale */
+  .plate:nth-of-type(4n+1) .plate__fig { grid-column: 1 / span 8; }
+  .plate:nth-of-type(4n+2) .plate__fig { grid-column: 6 / -1; }
+  .plate:nth-of-type(4n+2) .plate__fig img { aspect-ratio: 1; }
+  .plate:nth-of-type(4n+3) .plate__fig { grid-column: 3 / span 5; }
+  .plate:nth-of-type(4n+3) .plate__fig img { aspect-ratio: 4 / 5; }
+  .plate:nth-of-type(4n) .plate__fig { grid-column: 1 / -1; }
+  .plate:nth-of-type(4n) .plate__fig img { aspect-ratio: 21 / 9; }
+  .plate__text { grid-column: 4 / span 6; margin-top: 40px; }
+  .plate h3 span { color: var(--muted); margin-right: 20px; }
+  .plate__text > p { margin-top: 4px; color: var(--muted); max-width: 52ch; }
+  .plate dl { margin-top: 22px; display: grid; gap: 4px; }
+  .plate dl div { display: grid; grid-template-columns: 120px 1fr; gap: 20px; }
+  .plate dt { color: var(--muted); }
+  .plate__link { display: inline-block; margin-top: 18px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
-  /* ---- families and plates --------------------------------------------- */
-  .family { padding-bottom: 40px; }
-  .family__band {
-    background: var(--fam); color: var(--fam-ink);
-    margin: 0 calc(-1 * clamp(24px, 3.6vw, 56px)); padding: 40px clamp(24px, 3.6vw, 56px) 30px;
-    display: grid; gap: 10px;
-  }
-  .family__band h2 {
-    font-family: var(--display); font-weight: 400; text-transform: uppercase;
-    font-size: clamp(34px, 4.4vw, 64px); line-height: 0.9; letter-spacing: -0.02em;
-  }
-  .family__band p { font-family: var(--italic); font-style: italic; font-size: 21px; max-width: 46ch; }
-  .family__band ::selection { background: var(--fam-ink); color: var(--fam); }
+  .work { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 20px; padding-top: 8vh; }
+  .work a { display: grid; gap: 2px; }
+  .work img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; margin-bottom: 10px; }
 
-  .plate { padding: 44px 0 40px; border-bottom: 3px solid var(--rule); }
-  .plate:last-child { border-bottom: 0; }
-  .plate__head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 22px; }
-  .plate__ref { font-family: var(--mono); font-size: clamp(44px, 4.6vw, 72px); line-height: 1; letter-spacing: -0.04em; background: var(--fam); color: var(--fam-ink); padding: 6px 12px 4px; }
-  .plate h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(28px, 3.2vw, 48px); line-height: .92; letter-spacing: -0.02em; }
-  .plate__line { margin-top: 18px; font-family: var(--italic); font-style: italic; font-size: 22px; line-height: 1.3; max-width: 44ch; }
-  .plate__draw {
-    margin-top: 26px; border: 1.5px solid var(--ink); background:
-      repeating-linear-gradient(0deg, transparent 0 39px, rgba(18,20,18,.07) 39px 40px),
-      repeating-linear-gradient(90deg, transparent 0 39px, rgba(18,20,18,.07) 39px 40px);
-    padding: 22px 26px; aspect-ratio: 3 / 1;
-  }
-  .plate__draw svg { width: 100%; height: 100%; overflow: visible; }
-  .plate__draw path { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
-  .plate__draw .g { fill: var(--fam); stroke: none; }
+  .contact { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; padding-top: 8vh; }
+  .contact > p { grid-column: 4 / span 6; }
+  .contact__body { font-size: clamp(20px, 2vw, 28px); line-height: 1.2; letter-spacing: -0.01em; margin-bottom: 28px; }
+  .contact a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
-  .spec { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 3px solid var(--rule); margin-top: 26px; }
-  .spec div { padding: 12px 16px 4px 0; }
-  .spec div + div { border-left: 1px solid var(--rule); padding-left: 14px; }
-  .spec dt { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .spec dd { margin-top: 4px; font-size: 17px; line-height: 1.35; }
-  .plate__link {
-    display: inline-block; margin-top: 24px;
-    font-family: var(--display); font-size: 15px; text-transform: uppercase;
-    text-decoration-thickness: 3px; text-decoration-color: var(--fam);
-  }
-  .plate__link:hover { color: var(--fam); }
-  .arrow { width: 22px; height: 11px; margin-left: 6px; vertical-align: 1px; }
-  .arrow path { fill: none; stroke: currentColor; stroke-width: 2; }
+  .foot { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; padding-top: 20vh; padding-bottom: 32px; color: var(--muted); }
+  .foot p { grid-column: 1 / span 6; }
+  .foot a { grid-column: 10 / -1; justify-self: end; align-self: end; white-space: nowrap; }
 
-  /* ---- work ------------------------------------------------------------- */
-  .work { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 20px; padding-top: 40px; }
-  .work__item { display: grid; gap: 4px; text-decoration: none; }
-  .work__item img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; margin-bottom: 8px; transition: opacity .3s cubic-bezier(.16,1,.3,1); }
-  .work__item:hover img, .work__item:focus-visible img { opacity: .82; }
-  .work__ref { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-  .work__name { font-family: var(--display); font-size: 17px; text-transform: uppercase; line-height: 1.05; letter-spacing: -0.01em; }
-  .work__meta { font-family: var(--italic); font-style: italic; font-size: 15px; color: var(--muted); }
-
-  /* ---- order slip --------------------------------------------------------- */
-  .slip {
-    background: var(--green); color: var(--paper);
-    margin: 40px calc(-1 * clamp(24px, 3.6vw, 56px)) 0; padding: 56px clamp(24px, 3.6vw, 56px);
-    display: grid; gap: 24px; justify-items: start;
-  }
-  .slip ::selection { background: var(--paper); color: var(--green); }
-  .slip :focus-visible { outline-color: var(--paper); }
-  .slip h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(34px, 4.4vw, 64px); line-height: .9; letter-spacing: -0.02em; }
-  .slip__line {
-    width: 100%; max-width: 720px; display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 12px;
-    font-family: var(--display); font-size: 20px; text-transform: uppercase;
-    border-top: 3px solid var(--paper); border-bottom: 1px solid var(--paper); padding: 14px 0;
-  }
-  .slip__dots { border-bottom: 2px dotted var(--paper); margin-bottom: 6px; }
-  .slip__body { font-family: var(--italic); font-style: italic; font-size: 22px; max-width: 46ch; }
-  .slip__links { display: flex; flex-wrap: wrap; gap: 22px; font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
-
-  .colophon { padding: 32px 0 48px; display: grid; gap: 12px; font-size: 15px; color: var(--muted); max-width: 70ch; }
-
-  /* ---- narrow ------------------------------------------------------------ */
-  @media (max-width: 960px) {
-    .book { grid-template-columns: 1fr; }
-    .cover { position: relative; height: auto; min-height: 86svh; }
-    .bar { padding-block-start: 14px; }
-    .irow { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px 12px; }
-    .irow__draw { grid-column: 2 / -1; grid-row: 2; height: 36px; justify-self: start; width: 160px; }
-    .irow__count { display: none; }
-    .irow__ref { font-size: 20px; }
-    .cover__run { grid-template-columns: 1fr auto; }
-    .cover__run span { grid-column: 1; }
-    .bar a { display: none; }
-    .cover__lang { display: block; grid-column: 2; grid-row: 1; border: 1.5px solid currentColor; padding: 2px 8px; }
-    .spec { grid-template-columns: 1fr 1fr; }
-    .spec div:nth-child(3) { border-left: 0; padding-left: 0; }
-    .spec div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  @media (max-width: 900px) {
+    .open, .index__group, .family__head, .plate, .contact, .foot { grid-template-columns: minmax(0, 1fr); }
+    .top { flex-wrap: nowrap; }
+    .top nav a:not(:last-child) { display: none; }
+    .open__thesis { grid-column: 1 / -1; }
+    .index__group h2, .family__head h2 { grid-column: 1 / -1; margin-bottom: 8px; }
+    .index__group ol, .family__head p, .plate__fig, .plate__text, .contact > p { grid-column: 1 / -1; }
+    .plate__text { margin-top: 24px; }
+    .plate:nth-of-type(n) .plate__fig { grid-column: 1 / -1; }
+    .irow { grid-template-columns: 32px 1fr auto; row-gap: 2px; }
+    .irow__line { grid-column: 2 / -1; grid-row: 2; }
     .work { grid-template-columns: 1fr 1fr; }
-  }
-  @media (max-width: 520px) {
-    body { font-size: 17px; }
-    .cover h1 { font-size: clamp(34px, 9.5cqi, 104px); }
-    .plate__head { grid-template-columns: auto 1fr; }
-    .plate__head .tag { grid-column: 1 / -1; justify-self: start; }
-    .plate__draw { padding: 12px; aspect-ratio: 2.4 / 1; }
-    .spec { grid-template-columns: 1fr; }
-    .spec div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
+    .foot p { grid-column: 1 / -1; margin-bottom: 12px; }
+    .foot a { grid-column: 1 / -1; justify-self: start; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>

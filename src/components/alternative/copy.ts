@@ -10,7 +10,7 @@ const PONGO_URL = "https://www.food4rhino.com/en/browse?searchText=pongo";
 export interface Ref {
   ref: string;
   id: string;
-  drawing: string;
+  
   name: string;
   line: string;
   state: State;
@@ -45,7 +45,7 @@ export function copy(lang: Lang) {
         : "Tools I wrote and use on real projects.",
       refs: [
         {
-          ref: "01", id: "pongo", drawing: "pongo", name: "Pongo",
+          ref: "01", id: "pongo", name: "Pongo",
           line: es ? "Plugin para Grasshopper: mueve geometría con datos externos." : "Grasshopper plugin: drives geometry with outside data.",
           state: "public",
           spec: es
@@ -54,7 +54,7 @@ export function copy(lang: Lang) {
           link: { href: PONGO_URL, label: es ? "Ver en Food4Rhino" : "See on Food4Rhino" },
         },
         {
-          ref: "02", id: "mapea", drawing: "mapea", name: "Mapea",
+          ref: "02", id: "mapea", name: "Mapea",
           line: es ? "Analiza la ciudad lote a lote, con los mismos 12 valores en cualquier ciudad." : "Reads the city lot by lot, with the same 12 values in any city.",
           state: "public",
           spec: es
@@ -63,7 +63,7 @@ export function copy(lang: Lang) {
           link: { href: "/mapea-app/", label: es ? "Abrir Mapea" : "Open Mapea" },
         },
         {
-          ref: "03", id: "telar", drawing: "telar", name: "Telar",
+          ref: "03", id: "telar", name: "Telar",
           line: es ? "Generador de telares: una red de rombos cuyos colores forman una figura." : "Loom generator: a rhombus net whose colours form a figure.",
           state: "locked",
           spec: es
@@ -72,7 +72,7 @@ export function copy(lang: Lang) {
           link: { href: "/telar-generator-by-ale/", label: es ? "Entrar con clave" : "Enter with password" },
         },
         {
-          ref: "04", id: "interiores", drawing: "interiores", name: es ? "Interiores" : "Interiors",
+          ref: "04", id: "interiores", name: es ? "Interiores" : "Interiors",
           line: es ? "Visor 3D de un interior con su presupuesto de mobiliario, opción por opción." : "3D viewer of an interior with its furniture budget, option by option.",
           state: "demo",
           spec: es
@@ -91,7 +91,7 @@ export function copy(lang: Lang) {
         : "To systematise your studio's process with AI, with an architect's judgement.",
       refs: [
         {
-          ref: "10", id: "cursos", drawing: "cursos", name: es ? "Herramientas y cursos" : "Tools and courses",
+          ref: "10", id: "cursos", name: es ? "Herramientas y cursos" : "Tools and courses",
           line: es ? "Para empezar por tu cuenta." : "To start on your own.",
           state: "soon",
           spec: es
@@ -99,7 +99,7 @@ export function copy(lang: Lang) {
             : [["Includes", "The tools and how to use them on a project"], ["For", "Studios that want to try before hiring"], ["Format", "Online"], ["When", "Coming soon"]],
         },
         {
-          ref: "11", id: "sesiones", drawing: "sesiones", name: es ? "Sesiones" : "Sessions",
+          ref: "11", id: "sesiones", name: es ? "Sesiones" : "Sessions",
           line: es ? "Para adaptar las herramientas a tu estudio." : "To fit the tools to your studio.",
           state: "open",
           spec: es
@@ -108,7 +108,7 @@ export function copy(lang: Lang) {
           link: { href: order, label: es ? "Pedir conversación" : "Ask for a conversation" },
         },
         {
-          ref: "12", id: "implantacion", drawing: "implantacion", name: es ? "Implantación" : "Implementation",
+          ref: "12", id: "implantacion", name: es ? "Implantación" : "Implementation",
           line: es ? "Entro en tu estudio, monto el sistema dentro de tu proceso y me voy cuando funciona sin mí." : "I join your studio, build the system inside your process, and leave when it works without me.",
           state: "open",
           spec: es
@@ -127,7 +127,7 @@ export function copy(lang: Lang) {
         : "Architecture commissions, with the same tools.",
       refs: [
         {
-          ref: "20", id: "cabida", drawing: "cabida", name: es ? "Cabida y viabilidad" : "Massing and feasibility",
+          ref: "20", id: "cabida", name: es ? "Cabida y viabilidad" : "Massing and feasibility",
           line: es ? "Qué cabe en un lote y si compensa, antes de comprar." : "What fits on a lot and whether it pays, before you buy.",
           state: "open",
           spec: es
@@ -135,7 +135,7 @@ export function copy(lang: Lang) {
             : [["In", "The lot and its regulations"], ["Out", "Allowed volume, floor area and figures"], ["For", "Small investors and developers"], ["With", "Mapea"]],
         },
         {
-          ref: "21", id: "reformas", drawing: "reformas", name: es ? "Reformas e interiores" : "Renovations and interiors",
+          ref: "21", id: "reformas", name: es ? "Reformas e interiores" : "Renovations and interiors",
           line: es ? "Proyecto y presupuesto, con un visor para decidir." : "Design and budget, with a viewer to decide.",
           state: "open",
           spec: es
@@ -143,7 +143,7 @@ export function copy(lang: Lang) {
             : [["In", "Your home and what you want from it"], ["Out", "Comparable options, drawings and budget"], ["For", "Homeowners"], ["With", "Interiors"]],
         },
         {
-          ref: "22", id: "concursos", drawing: "concursos", name: es ? "Concursos" : "Competitions",
+          ref: "22", id: "concursos", name: es ? "Concursos" : "Competitions",
           line: es ? "Diseño computacional e imágenes para concursos, junto a un estudio colegiado." : "Computational design and images for competitions, alongside a licensed studio.",
           state: "open",
           spec: es
@@ -151,7 +151,7 @@ export function copy(lang: Lang) {
             : [["In", "The brief and the site"], ["Out", "Analysis, proposal and boards"], ["For", "Studios at a workload peak"], ["Format", "Remote"]],
         },
         {
-          ref: "23", id: "visualizacion", drawing: "visualizacion", name: es ? "Visualización" : "Visualisation",
+          ref: "23", id: "visualizacion", name: es ? "Visualización" : "Visualisation",
           line: es ? "Renders con IA que respetan el proyecto: la geometría y la cámara mandan." : "AI renders that respect the design: geometry and camera stay in charge.",
           state: "open",
           spec: es
