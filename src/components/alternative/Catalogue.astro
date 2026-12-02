@@ -38,6 +38,7 @@ const h1 = t.h1.replace("&shy;", "");
     <section class="open">
       <h1>{h1}</h1>
       <p class="open__thesis">{t.thesis}</p>
+      <ul class="open__lines">{t.lines.map((l) => <li>{l}</li>)}</ul>
       <a class="open__order" href={t.order}>{t.orderLabel}, {t.orderNote}</a>
     </section>
 
@@ -180,6 +181,8 @@ const h1 = t.h1.replace("&shy;", "");
     font-size: clamp(24px, 2.6vw, 40px); line-height: 1.15; letter-spacing: -0.015em;
     text-wrap: balance;
   }
+  .open__lines { grid-column: 1 / span 8; list-style: none; margin-top: 20px; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.4; }
+  .open__lines li + li { margin-top: 2px; }
   .open__order { grid-column: 1 / -1; margin-top: 36px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 
   /* index: a plain list */
@@ -240,7 +243,7 @@ const h1 = t.h1.replace("&shy;", "");
     .open, .index__group, .family__head, .plate, .contact, .foot { grid-template-columns: minmax(0, 1fr); }
     .top { flex-wrap: nowrap; }
     .top nav a:not(:last-child) { display: none; }
-    .open__thesis { grid-column: 1 / -1; }
+    .open__thesis, .open__lines { grid-column: 1 / -1; }
     .index__group h2, .family__head h2 { grid-column: 1 / -1; margin-bottom: 8px; }
     .index__group ol, .family__head p, .plate__fig, .plate__text, .contact > p { grid-column: 1 / -1; }
     .plate__text { margin-top: 24px; }

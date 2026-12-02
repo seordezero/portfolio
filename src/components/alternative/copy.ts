@@ -167,15 +167,18 @@ export function copy(lang: Lang) {
     other: es ? { href: "/alternative/en/", label: "EN", name: "English" } : { href: "/alternative/", label: "ES", name: "Español" },
     title: es ? "Instrumentos de diseño · Sebastián Ortiz de Zevallos" : "Design instruments · Sebastián Ortiz de Zevallos",
     description: es
-      ? "Arquitecto que construye sus propias herramientas y ayuda a estudios a montar las suyas."
-      : "An architect who builds his own tools and helps studios build theirs.",
+      ? "Práctica de arquitectura y diseño computacional."
+      : "Architecture and computational design practice.",
     catalogue: es ? "Catálogo · Arquitectura y sistemas de diseño" : "Catalogue · Architecture and design systems",
     h1: es ? "Instru&shy;mentos de diseño" : "Design instru&shy;ments",
     thesis: es
-      ? "Soy arquitecto. Construyo mis propias herramientas, las uso en proyectos reales y te ayudo a montar las tuyas."
-      : "I am an architect. I build my own tools, use them on real projects, and help you build yours.",
-    orderLabel: es ? "Pedir conversación" : "Ask for a conversation",
-    orderNote: es ? "30 min · gratis" : "30 min · free",
+      ? "Práctica de arquitectura y diseño computacional."
+      : "Architecture and computational design practice.",
+    lines: es
+      ? ["Desarrollo de herramientas para automatizar procesos de diseño y visualización", "Consultoría", "Cursos"]
+      : ["Tools that automate design and visualisation processes", "Consultancy", "Courses"],
+    orderLabel: es ? "Contacto" : "Contact",
+    orderNote: es ? "primera conversación de 30 minutos" : "initial 30-minute conversation",
     order,
     indexTitle: es ? "Índice de referencias" : "Reference index",
     familyLabel: es ? "Familia" : "Family",
