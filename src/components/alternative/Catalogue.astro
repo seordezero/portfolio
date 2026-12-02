@@ -21,7 +21,7 @@ const h1 = t.h1.replace("&shy;", "");
   <link rel="alternate" hreflang={t.lang === "es" ? "en" : "es"} href={t.other.href} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap" rel="stylesheet" />
 </head>
 <body>
   <header class="top">
@@ -142,8 +142,8 @@ const h1 = t.h1.replace("&shy;", "");
   html { scroll-behavior: smooth; scroll-padding-top: 72px; }
   body {
     background: var(--ground); color: var(--ink);
-    font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
-    font-size: 15px; line-height: 1.5; font-weight: 400;
+    font-family: Jost, Futura, "Century Gothic", sans-serif;
+    font-size: 16px; line-height: 1.5; font-weight: 400;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
@@ -154,6 +154,10 @@ const h1 = t.h1.replace("&shy;", "");
   ol { list-style: none; }
   h1, h2, h3 { font-weight: 400; font-size: inherit; }
   .muted { color: var(--muted); }
+  /* label level: nav, group names, spec keys, captions */
+  .top, .index__group h2, .plate dt, .plate__fig figcaption, .irow__state, .foot a, .open__order {
+    font-size: 12px; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase;
+  }
 
   .top {
     position: sticky; top: 0; z-index: 2; background: var(--ground);
@@ -170,10 +174,10 @@ const h1 = t.h1.replace("&shy;", "");
     display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px;
     align-content: end; padding-bottom: 12vh;
   }
-  .open h1 { grid-column: 1 / -1; color: var(--muted); margin-bottom: 18px; }
+  .open h1 { grid-column: 1 / -1; font-size: clamp(56px, 12.6vw, 240px); font-weight: 500; line-height: 0.86; letter-spacing: -0.05em; margin-bottom: 6vh; overflow-wrap: anywhere; }
   .open__thesis {
     grid-column: 1 / span 8;
-    font-size: clamp(26px, 3.2vw, 46px); line-height: 1.12; letter-spacing: -0.02em;
+    font-size: clamp(24px, 2.6vw, 40px); line-height: 1.15; letter-spacing: -0.015em;
     text-wrap: balance;
   }
   .open__order { grid-column: 1 / -1; margin-top: 36px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
@@ -189,13 +193,14 @@ const h1 = t.h1.replace("&shy;", "");
   }
   .irow:hover { text-decoration: none; }
   .irow__ref, .irow__state, .irow__line { color: var(--muted); }
+  .irow__name { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
   .irow:hover .irow__name, .irow:focus-visible .irow__name { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
   /* families and plates */
   .family { padding-top: 14vh; }
   .family__head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; border-top: 1px solid var(--ink); padding-top: 10px; }
-  .family__head h2 { grid-column: 1 / span 3; }
-  .family__head p { grid-column: 4 / span 6; color: var(--muted); }
+  .family__head h2 { grid-column: 1 / -1; font-size: clamp(48px, 9vw, 168px); font-weight: 500; line-height: 0.9; letter-spacing: -0.045em; }
+  .family__head p { grid-column: 7 / -1; color: var(--muted); margin-top: 16px; font-size: 18px; max-width: 40ch; }
 
   .plate { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; padding: 10vh 0 4vh; }
   .plate__fig { margin: 0; grid-column: 4 / -1; }
@@ -210,7 +215,8 @@ const h1 = t.h1.replace("&shy;", "");
   .plate:nth-of-type(4n) .plate__fig { grid-column: 1 / -1; }
   .plate:nth-of-type(4n) .plate__fig img { aspect-ratio: 21 / 9; }
   .plate__text { grid-column: 4 / span 6; margin-top: 40px; }
-  .plate h3 span { color: var(--muted); margin-right: 20px; }
+  .plate h3 { font-size: clamp(26px, 2.4vw, 36px); font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; }
+  .plate h3 span { display: block; font-size: clamp(88px, 11vw, 200px); font-weight: 400; line-height: 0.8; letter-spacing: -0.06em; margin-bottom: 14px; }
   .plate__text > p { margin-top: 4px; color: var(--muted); max-width: 52ch; }
   .plate dl { margin-top: 22px; display: grid; gap: 4px; }
   .plate dl div { display: grid; grid-template-columns: 120px 1fr; gap: 20px; }
@@ -223,7 +229,7 @@ const h1 = t.h1.replace("&shy;", "");
 
   .contact { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; padding-top: 8vh; }
   .contact > p { grid-column: 4 / span 6; }
-  .contact__body { font-size: clamp(20px, 2vw, 28px); line-height: 1.2; letter-spacing: -0.01em; margin-bottom: 28px; }
+  .contact__body { font-size: clamp(24px, 2.6vw, 40px); line-height: 1.2; letter-spacing: -0.01em; margin-bottom: 28px; }
   .contact a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
   .foot { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; padding-top: 20vh; padding-bottom: 32px; color: var(--muted); }
