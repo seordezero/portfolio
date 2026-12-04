@@ -1,0 +1,41 @@
+---
+import Layout from "./Layout.astro";
+import { t as text, routes, type Lang } from "./site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = text(lang);
+const r = routes(lang);
+---
+
+<Layout lang={lang} title={t.nav.tools} otherHref={routes(t.other.lang).tab("tools")} current="tools">
+  <section class="page">
+    <h1 class="section-title">{t.nav.tools}</h1>
+    <p class="lede text">{t.toolsText}</p>
+    <ol class="tools">
+      {t.tools.map((tool, i) => (
+        <li>
+          <a href={tool.href}>
+            <span class="label muted">T {String(i + 1).padStart(2, "0")}</span>
+            <span class="tools__name">{tool.name}</span>
+            <span class="muted">{tool.line}</span>
+            <span class="label muted">{tool.state}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="services"><span class="label">{t.services.join(" · ")}</span> <a class="u" href={r.tab("contact")}>{t.nav.contact}</a></p>
+  </section>
+</Layout>
+
+<style>
+  .text { margin-top: 6vh; max-width: 40ch; }
+  .tools { margin-top: 10vh; }
+  .tools a { display: grid; grid-template-columns: 70px minmax(0, 4fr) minmax(0, 5fr) 110px; gap: 20px; align-items: baseline; padding: 22px 0; border-top: 1px solid var(--line); }
+  .tools li:last-child a { border-bottom: 1px solid var(--line); }
+  .tools a:hover { text-decoration: none; }
+  .tools__name { font-size: clamp(28px, 3.4vw, 52px); font-weight: 500; line-height: 1; letter-spacing: -0.03em; }
+  .tools a:hover .tools__name { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  .services { margin-top: 28px; display: flex; gap: 20px; align-items: baseline; }
+  @media (max-width: 700px) { .tools a { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+</style>

@@ -1,0 +1,24 @@
+---
+import Layout from "./Layout.astro";
+import { t as text, routes, MAIL, type Lang } from "./site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = text(lang);
+---
+
+<Layout lang={lang} title={t.nav.contact} otherHref={routes(t.other.lang).tab("contact")} current="contact" field>
+  <section class="page">
+    <h1 class="section-title">{t.nav.contact}</h1>
+    <p class="lede page__lead">{t.contact.text} <a class="u" href={`mailto:${MAIL}`}>{MAIL}</a>.</p>
+    <ul class="links rule">
+      {t.contact.links.map(([label, href]) => <li><a class="u" href={href} rel="noopener noreferrer">{label}</a></li>)}
+    </ul>
+    <p class="label muted">{t.contact.based}</p>
+  </section>
+</Layout>
+
+<style>
+  .page__lead { margin: 6vh 0 8vh; max-width: 36ch; overflow-wrap: anywhere; }
+  .links { display: flex; gap: 28px; font-size: 18px; margin-bottom: 4vh; }
+</style>

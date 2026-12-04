@@ -1,0 +1,50 @@
+---
+// Furniture: a design catalogue in the Cargo manner. Every image of every piece, scattered at
+// different sizes, with a plain caption.
+import Layout from "./Layout.astro";
+import { t as text, routes, work, type Lang } from "./site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = text(lang);
+const r = routes(lang);
+const items = work.furniture.flatMap((p) =>
+  p.images.filter((i: any) => i.type !== "video").map((i, k) => ({ p, src: `/images/${p.slug}/full/${i.file}`, k })));
+---
+
+<Layout lang={lang} title={t.nav.furniture} otherHref={routes(t.other.lang).tab("furniture")} current="furniture">
+  <section class="page">
+    <h1 class="section-title">{t.nav.furniture}</h1>
+    <ul class="pieces">
+      {work.furniture.map((p) => <li><a class="u" href={r.project(p.slug)}>{p.title}</a> <span class="muted">{p.subtitle}, {p.year}</span></li>)}
+    </ul>
+    <div class="cat">
+      {items.map(({ p, src, k }) => (
+        <a href={r.project(p.slug)}>
+          <img src={src} alt="" loading="lazy" />
+          {k === 0 && <span>{p.title}, {p.year}</span>}
+        </a>
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .pieces { margin-top: 4vh; display: grid; gap: 4px; font-size: 18px; }
+  .cat { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 20px; margin-top: 10vh; align-items: start; }
+  .cat a { display: grid; gap: 8px; }
+  .cat a:hover { text-decoration: none; }
+  .cat img { width: 100%; display: block; }
+  .cat span { font-size: 14px; }
+  .cat a:nth-child(6n+1) { grid-column: 1 / span 5; }
+  .cat a:nth-child(6n+2) { grid-column: 7 / span 3; margin-top: 18vh; }
+  .cat a:nth-child(6n+3) { grid-column: 10 / span 3; }
+  .cat a:nth-child(6n+4) { grid-column: 3 / span 4; }
+  .cat a:nth-child(6n+5) { grid-column: 8 / span 5; margin-top: 10vh; }
+  .cat a:nth-child(6n) { grid-column: 1 / span 3; }
+  @media (max-width: 700px) {
+    .cat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cat a:nth-child(n) { grid-column: auto; margin-top: 0; }
+    .cat a:nth-child(3n+1) { grid-column: 1 / -1; }
+  }
+</style>

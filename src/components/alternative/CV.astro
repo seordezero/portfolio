@@ -1,0 +1,35 @@
+---
+import Layout from "./Layout.astro";
+import { t as text, routes, type Lang } from "./site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = text(lang);
+---
+
+<Layout lang={lang} title="CV" otherHref={routes(t.other.lang).tab("cv")} current="cv" field>
+  <section class="page">
+    <p class="label">{t.roles.join(" · ")}</p>
+    <h1 class="section-title">CV</h1>
+    <p class="lede page__lead">{t.cv.lead}</p>
+    {t.cv.blocks.map((b) => (
+      <div class="cvb rule">
+        <h2 class="label">{b.h}</h2>
+        <dl>{b.rows.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}</dl>
+      </div>
+    ))}
+  </section>
+</Layout>
+
+<style>
+  .page .label { margin-bottom: 3vh; }
+  .page__lead { margin: 6vh 0 10vh; max-width: 36ch; }
+  .cvb { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 20px; padding-bottom: 6vh; }
+  .cvb dl { display: grid; gap: 10px; }
+  .cvb dl div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; font-size: 18px; }
+  .cvb dt { color: var(--muted); padding-top: 4px; }
+  @media (max-width: 700px) {
+    .cvb { grid-template-columns: minmax(0, 1fr); }
+    .cvb dl div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  }
+</style>

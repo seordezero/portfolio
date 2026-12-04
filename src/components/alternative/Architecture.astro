@@ -1,0 +1,51 @@
+---
+// Architecture: an atlas. Equal frames, images contained on a pale ground, lots of air.
+import Layout from "./Layout.astro";
+import { t as text, routes, work, type Lang } from "./site";
+import { cover } from "./cover";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = text(lang);
+const r = routes(lang);
+const s = t.sections;
+const groups = [[s.built, work.builtArch], [s.unbuilt, work.unbuiltArch]] as const;
+let n = 0;
+---
+
+<Layout lang={lang} title={t.nav.arch} otherHref={routes(t.other.lang).tab("arch")} current="arch">
+  <section class="page">
+    <h1 class="section-title rule">{t.nav.arch}</h1>
+    {groups.map(([label, list]) => list.length > 0 && (
+      <div class="group">
+        <h2 class="label">{label} <span class="muted">{list.length}</span></h2>
+        <ul class="atlas">
+          {list.map((p) => (
+            <li>
+              <a href={r.project(p.slug)}>
+                <span class="frame"><img src={cover(p)} alt="" loading="lazy" /></span>
+                <span class="label muted">A {String(++n).padStart(2, "0")}</span>
+                <span class="atlas__t">{p.title}</span>
+                <span class="muted">{p.subtitle}, {p.year}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+</Layout>
+
+<style>
+  .group { margin-top: 12vh; }
+  .group > .label { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .atlas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9vh 4vw; margin-top: 6vh; }
+  .atlas a { display: grid; gap: 4px; }
+  .atlas a:hover { text-decoration: none; }
+  .atlas a:hover .atlas__t { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .frame { aspect-ratio: 1; background: #f0efec; display: grid; place-items: center; padding: 12%; margin-bottom: 14px; }
+  .frame img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .atlas__t { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
+  @media (max-width: 900px) { .atlas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .atlas { grid-template-columns: minmax(0, 1fr); } }
+</style>
