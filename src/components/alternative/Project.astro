@@ -1,40 +1,45 @@
 ---
-import Layout from "./Layout.astro";
-import { t as text, routes, work, type Lang, type Tab } from "./site";
+// A project as on the original site: text in one square, its images in the gallery square beside it.
+import Classic from "./Classic.astro";
+import Gallery from "../Gallery.astro";
+import { t as text, routes, work, extras, type Lang, type Tab } from "./site";
 import type { Project } from "../../data/projects";
 
 interface Props { lang: Lang; project: Project }
 const { lang, project: p } = Astro.props;
 const t = text(lang);
 const r = routes(lang);
-const tab: Tab = work.research.includes(p) ? "research" : work.furniture.includes(p) ? "furniture" : "arch";
-const images = p.images.filter((i: any) => i.type !== "video");
+const tab: Tab = work.research.some((x) => x.slug === p.slug) ? "research" : work.furniture.some((x) => x.slug === p.slug) ? "furniture" : work.tools.some((x) => x.slug === p.slug) ? "tools" : "arch";
+const extra = extras.find((x) => x.slug === p.slug);
+// Projects only in /alternative have no colours of their own: give each a pair from the palette.
+const extraColor: Record<string, number> = { "playa-del-sol": 7, "remodelacion-varea": 8, "goya-58": 3, "consola-goz": 6, mapea: 4, "visor-goya": 4, telar: 4 };
+const linkLabel = p.link.replace(/^https?:\/\//, "").replace(/\/$/, "");
 ---
 
-<Layout lang={lang} title={p.title} otherHref={routes(t.other.lang).project(p.slug)} current={tab}>
-  <article class="page">
-    <p class="label">{p.subtitle}, {p.year}</p>
-    <h1 class="section-title">{p.title}</h1>
-    <div class="body">
-      {p.body.map((b) => b.type === "h2" ? <h2 class="label">{b.text}</h2> : <p>{b.text}</p>)}
-      {p.collaborators.length > 0 && <p class="muted">{p.collaborators.join(", ")}</p>}
-      {p.link && <p><a class="u" href={p.link} rel="noopener noreferrer">{p.link.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a></p>}
+<Classic
+  lang={lang} title={p.title} otherHref={routes(t.other.lang).project(p.slug)} current={tab}
+  colorIndex={extraColor[p.slug] ?? 0} square={p.square} backdrop={p.backdrop} ink={p.ink}
+  split back={r.tab(tab)}
+>
+  <article class="project">
+    <div class="project__year">{p.year} · {t.nav[tab]}</div>
+    <h1 class="project__title">{p.title}</h1>
+    {p.subtitle && <p class="project__subtitle">{p.subtitle}</p>}
+    <div class="project__body">
+      {p.body.map((b) => (b.type === "h2" ? <h2>{b.text}</h2> : <p>{b.text}</p>))}
     </div>
-    <div class="imgs">
-      {images.map((i) => <img src={`/images/${p.slug}/full/${i.file}`} alt="" loading="lazy" />)}
-    </div>
-    <p class="back"><a class="u label" href={r.tab(tab)}>{t.nav[tab]}</a></p>
+    {p.collaborators.length > 0 && (
+      <div class="collab">
+        <p class="collab__label">{lang === "es" ? "Colaboradores" : "Collaborators"}</p>
+        <p class="collab__names">{p.collaborators.join(", ")}</p>
+      </div>
+    )}
+    {p.link && (
+      <div class="collab">
+        <p class="collab__label">{lang === "es" ? "Visitar" : "Visit"}</p>
+        <p class="collab__names"><a href={p.link} target="_blank" rel="noopener noreferrer">{linkLabel}</a></p>
+      </div>
+    )}
   </article>
-</Layout>
-
-<style>
-  .page > .label { margin-bottom: 3vh; }
-  .body { margin: 6vh 0 0 auto; max-width: 62ch; display: grid; gap: 14px; font-size: 18px; }
-  .body h2 { margin-top: 18px; }
-  .imgs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; margin-top: 10vh; }
-  .imgs img { width: 100%; display: block; grid-column: 1 / -1; }
-  .imgs img:nth-child(3n+2) { grid-column: 1 / span 7; }
-  .imgs img:nth-child(3n) { grid-column: 6 / -1; }
-  .back { margin-top: 10vh; }
-  @media (max-width: 700px) { .imgs img:nth-child(n) { grid-column: 1 / -1; } }
-</style>
+  <Gallery slot="gallery" slug={p.slug} images={p.images} alt={p.title} base={(p as { base?: string }).base} />
+</Classic>

@@ -1,45 +1,35 @@
 ---
-// Research: a serious index, one row per study, image set to the right.
-import Layout from "./Layout.astro";
-import { t as text, routes, work, type Lang } from "./site";
+// Research: the square opens onto the studies, side by side, all in view.
+import Classic from "./Classic.astro";
+import { t as text, routes, work, feralImages, type Lang } from "./site";
 import { cover } from "./cover";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = text(lang);
 const r = routes(lang);
+const rows = [
+  ...work.research.map((p) => ({ href: r.project(p.slug), title: p.title, sub: `${p.subtitle}, ${p.year}`, img: cover(p) })),
+  { href: r.feral, title: t.feral.title, sub: t.feral.note, img: feralImages[0] },
+];
 ---
 
-<Layout lang={lang} title={t.nav.research} otherHref={routes(t.other.lang).tab("research")} current="research">
-  <section class="page">
-    <h1 class="section-title rule">{t.nav.research}</h1>
-    <ol class="rows">
-      {work.research.map((p, i) => (
+<Classic lang={lang} title={t.nav.research} otherHref={routes(t.other.lang).tab("research")} current="research" colorIndex={5}>
+  <div class="opened">
+    <div class="info__top">{t.nav.research} · {rows.length}</div>
+    <h1 class="sr-only">{t.nav.research}</h1>
+    <ol class="cards research">
+      {rows.map((x, i) => (
         <li>
-          <a href={r.project(p.slug)}>
-            <span class="label muted">R {String(i + 1).padStart(2, "0")}</span>
-            <span class="rows__t">{p.title}</span>
-            <span class="muted">{p.subtitle}</span>
-            <span class="label muted">{p.year}</span>
-            <img src={cover(p)} alt="" loading="lazy" />
-          </a>
+          <a class="card" href={x.href}>
+            <span class="card__img"><img src={x.img} alt="" loading="lazy" /><span class="card__cap">
+            <span class="card__n">R {String(i + 1).padStart(2, "0")}</span>
+            <span class="card__t">{x.title}</span>
+            <span class="card__s">{x.sub}</span>
+          </span></span></a>
         </li>
       ))}
     </ol>
-  </section>
-</Layout>
+  </div>
+</Classic>
 
-<style>
-  .rows { margin-top: 10vh; }
-  .rows a { display: grid; grid-template-columns: 70px minmax(0, 4fr) minmax(0, 3fr) 70px minmax(0, 4fr); gap: 20px; align-items: start; padding: 28px 0; border-top: 1px solid var(--line); }
-  .rows a:hover { text-decoration: none; }
-  .rows a:hover .rows__t { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-  .rows__t { font-size: clamp(22px, 2vw, 30px); line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; }
-  .rows img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: grayscale(1); transition: filter .3s; }
-  .rows a:hover img { filter: none; }
-  @media (max-width: 800px) {
-    .rows a { grid-template-columns: 50px minmax(0, 1fr); }
-    .rows a > :nth-child(3), .rows a > :nth-child(4) { grid-column: 2; }
-    .rows img { grid-column: 1 / -1; }
-  }
-</style>

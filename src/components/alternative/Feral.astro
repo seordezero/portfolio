@@ -1,35 +1,26 @@
 ---
-// Feral Taxonomy: dark editorial page, one image at a time with its index, like a printed series.
-import Layout from "./Layout.astro";
+// Feral Taxonomy: the abstract in one square, the series in the gallery square beside it.
+import Classic from "./Classic.astro";
+import Gallery from "../Gallery.astro";
 import { t as text, routes, feralImages, type Lang } from "./site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = text(lang);
+const r = routes(lang);
 const total = String(feralImages.length).padStart(2, "0");
+const images = feralImages.map((src, i) => ({ file: src.split("/").pop()!, title: `FT ${String(i + 1).padStart(2, "0")} / ${total}` }));
 ---
 
-<Layout lang={lang} title={t.feral.title} otherHref={routes(t.other.lang).tab("feral")} current="feral" dark>
-  <section class="page">
-    <h1 class="display">{t.feral.title}</h1>
-    <p class="note">{t.feral.note} <a class="u" href={t.feral.url} rel="noopener noreferrer">{t.feral.link}</a></p>
-    <ol class="series">
-      {feralImages.map((src, i) => (
-        <li>
-          <img src={src} alt="" loading="lazy" />
-          <span class="label muted">FT {String(i + 1).padStart(2, "0")} / {total}</span>
-        </li>
-      ))}
-    </ol>
-  </section>
-</Layout>
-
-<style>
-  .note { margin-top: 4vh; font-size: 18px; color: var(--muted); }
-  .series { margin-top: 16vh; display: grid; gap: 24vh; }
-  .series li { display: grid; gap: 14px; width: min(100%, 860px); }
-  .series li:nth-child(odd) { justify-self: start; }
-  .series li:nth-child(even) { justify-self: end; }
-  .series li:nth-child(3n) { justify-self: center; width: min(100%, 560px); }
-  .series img { width: 100%; display: block; }
-</style>
+<Classic lang={lang} title={t.feral.title} otherHref={routes(t.other.lang).feral} current="research" colorIndex={10} split back={r.tab("research")}>
+  <article class="project">
+    <div class="project__year">{t.nav.research}</div>
+    <h1 class="project__title">{t.feral.title}</h1>
+    <div class="project__body"><p>{t.feral.abstract}</p></div>
+    <div class="collab">
+      <p class="collab__label">Instagram</p>
+      <p class="collab__names"><a href={t.feral.url} target="_blank" rel="noopener noreferrer">@feral_taxonomy</a></p>
+    </div>
+  </article>
+  <Gallery slot="gallery" slug="feral-taxonomy" images={images} alt={t.feral.title} base="/alternative/feral/" />
+</Classic>

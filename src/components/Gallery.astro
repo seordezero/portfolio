@@ -9,8 +9,10 @@ interface Props {
   slug: string;
   images: GalleryImage[];
   alt?: string;
+  // /alternative only: images that live outside /images/<slug>/, with no separate thumbnails.
+  base?: string;
 }
-const { slug, images, alt = "" } = Astro.props;
+const { slug, images, alt = "", base } = Astro.props;
 ---
 
 <div class="carousel" data-carousel>
@@ -23,7 +25,7 @@ const { slug, images, alt = "" } = Astro.props;
         return (
           <a
             class={`carousel__item${isVideo ? " carousel__item--video" : ""}`}
-            href={`/images/${slug}/full/${image.file}`}
+            href={base ? base + image.file : `/images/${slug}/full/${image.file}`}
             data-lightbox
             data-type={isVideo ? "video" : "image"}
             data-alt={label}
@@ -32,7 +34,7 @@ const { slug, images, alt = "" } = Astro.props;
             aria-label={label}
           >
             <img
-              src={`/images/${slug}/thumb/${n}.jpg`}
+              src={base ? base + image.file : `/images/${slug}/thumb/${n}.jpg`}
               alt={label}
               width="512"
               height="512"
@@ -75,11 +77,39 @@ const { slug, images, alt = "" } = Astro.props;
       const items = Array.from(track.children);
       const count = items.length;
       if (count < 1) return;
-      let idx = 0;
-
-      const apply = () => { track.style.transform = `translateX(${-idx * 100}%)`; };
-      const go = (d) => { idx = (idx + d + count) % count; apply(); };
-      apply();
+      // Endless loop: a copy of the last slide sits before the first and a copy of the first after the last.
+      // Past either end the track slides onto the copy, then jumps (without animation) to the real slide.
+      let pos = 0;
+      if (count > 1) {
+        const clone = (el) => {
+          const k = el.cloneNode(true);
+          k.setAttribute("data-clone", "");
+          k.setAttribute("aria-hidden", "true");
+          k.tabIndex = -1;
+          k.querySelector("img")?.setAttribute("loading", "eager");
+          return k;
+        };
+        track.prepend(clone(items[count - 1]));
+        track.append(clone(items[0]));
+        pos = 1;
+      }
+      const apply = (animate = true) => {
+        track.style.transition = animate ? "" : "none";
+        track.style.transform = `translateX(${-pos * 100}%)`;
+        if (!animate) void track.offsetWidth; // commit the jump before the next animated move
+      };
+      track.addEventListener("transitionend", (e) => {
+        if (e.target !== track) return;
+        if (pos === 0) { pos = count; apply(false); }
+        else if (pos === count + 1) { pos = 1; apply(false); }
+      });
+      const go = (d) => {
+        if (count < 2) return;
+        if (pos === 0 || pos === count + 1) { pos = pos === 0 ? count : 1; apply(false); } // a move while still on a copy
+        pos += d;
+        apply();
+      };
+      apply(false);
 
       c.querySelector("[data-prev]")?.addEventListener("click", () => go(-1));
       c.querySelector("[data-next]")?.addEventListener("click", () => go(1));

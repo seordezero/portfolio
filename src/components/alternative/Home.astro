@@ -1,5 +1,6 @@
 ---
-import Layout from "./Layout.astro";
+// Landing: the original site's opening square, without the project index behind it.
+import Classic from "./Classic.astro";
 import { t as text, routes, type Lang } from "./site";
 
 interface Props { lang: Lang }
@@ -7,14 +8,15 @@ const { lang } = Astro.props;
 const t = text(lang);
 ---
 
-<Layout lang={lang} otherHref={routes(t.other.lang).home} field>
-  <section class="hero">
-    <p class="label">{t.roles.join(" · ")}</p>
-    <h1 class="display">{t.name}</h1>
+<Classic lang={lang} otherHref={routes(t.other.lang).home} colorIndex={0} fit>
+  <div class="info__top">{t.roles.join(" · ")}</div>
+  <div class="info__main">
+    <h1 class="sr-only">{t.name}</h1>
     <p class="lede">{t.summary}</p>
-  </section>
-</Layout>
+  </div>
+  <div class="info__bottom">Madrid · Lima</div>
+</Classic>
 
 <style>
-  .hero { min-height: calc(100svh - 64px - 20vh); display: grid; align-content: end; gap: 4vh; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

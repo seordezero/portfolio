@@ -1,41 +1,111 @@
 // All text and structure of /alternative, in Spanish and English.
-import { projects } from "../../data/projects";
+import { projects, type Project } from "../../data/projects";
 
 export type Lang = "es" | "en";
 export const MAIL = "seordezero@gmail.com";
 
-export const tabs = ["research", "arch", "furniture", "tools", "feral", "cv", "contact"] as const;
+export const tabs = ["research", "arch", "furniture", "tools", "cv", "contact"] as const;
 export type Tab = (typeof tabs)[number];
 const slugs: Record<Lang, Record<Tab, string>> = {
-  es: { research: "investigacion", arch: "arquitectura", furniture: "muebles", tools: "herramientas", feral: "feral-taxonomy", cv: "cv", contact: "contacto" },
-  en: { research: "research", arch: "architecture", furniture: "furniture", tools: "tools", feral: "feral-taxonomy", cv: "cv", contact: "contact" },
+  es: { research: "investigacion", arch: "arquitectura", furniture: "muebles", tools: "herramientas", cv: "cv", contact: "contacto" },
+  en: { research: "research", arch: "architecture", furniture: "furniture", tools: "tools", cv: "cv", contact: "contact" },
 };
 
 export const routes = (lang: Lang) => {
-  const base = lang === "es" ? "/alternative/" : "/alternative/en/";
+  const base = lang === "es" ? "/" : "/en/";
   return {
     home: base,
     tab: (k: Tab) => base + slugs[lang][k] + "/",
+    feral: base + (lang === "es" ? "investigacion/" : "research/") + "feral-taxonomy/",
     project: (slug: string) => base + (lang === "es" ? "proyectos/" : "projects/") + slug + "/",
   };
 };
 
 // Built or not. ponytail: set by hand from the project texts; correct here if a project is misfiled.
 const built: Record<string, boolean> = {
-  "workshop-pucp-eth-zurich": true,
+  "playa-del-sol": true,
+  "la-bienvenida": true,
+  "remodelacion-varea": true,
   "jiron-tumbes": false,
-  "la-bienvenida": false,
-  "cph-mothership": false,
+  "goya-58": false,
 };
 
+// Projects that live only in /alternative: images in public/alternative/projects/<slug>/.
+type Extra = Project & { base: string };
+const extra = (slug: string, n: number, d: Omit<Project, "slug" | "images" | "cover" | "link" | "square" | "backdrop" | "ink" | "inkBackdrop" | "collaborators"> & { collaborators?: string[] }): Extra => ({
+  slug, cover: 1, link: "", square: "", backdrop: "", ink: "", inkBackdrop: "", collaborators: [], ...d,
+  base: `/alternative/projects/${slug}/`,
+  images: Array.from({ length: n }, (_, i) => ({ file: `${String(i + 1).padStart(2, "0")}.jpg`, title: "", desc: "" })),
+});
+export const extras: Extra[] = [
+  extra("playa-del-sol", 7, {
+    title: "Casa en Playa del Sol", subtitle: "remodelación de una casa de playa, Asia, Lima", year: 2021, category: "Architecture",
+    body: [
+      { type: "p", text: "Remodelación de una casa de playa, desde el levantamiento en 3D hasta la obra terminada: propuesta de diseño, mobiliario y paisajismo, planos de arquitectura y de detalle." },
+      { type: "p", text: "La intervención cubre la estructura de ingreso, la lavandería, el home office, las salas, el dormitorio de huéspedes, la escalera, la cocina, el comedor, la terraza, la piscina y la azotea, con su mueble y su techo." },
+    ],
+  }),
+  extra("remodelacion-varea", 3, {
+    title: "Remodelación Varea", subtitle: "departamento, Barranco, Lima", year: 2021, category: "Architecture",
+    body: [{ type: "p", text: "Remodelación de un departamento en Barranco: distribución, mobiliario a medida y planos de detalle." }],
+  }),
+  { ...extra("goya-58", 5, {
+    title: "Reforma Goya 58", subtitle: "vivienda, Madrid", year: 2026, category: "Architecture",
+    body: [{ type: "p", text: "Reforma integral de una vivienda en Madrid: salón, comedor, despacho, dormitorio y entrada, con su mobiliario y su presupuesto." }],
+  }), cover: 6 },
+  extra("consola-goz", 6, {
+    title: "Consola GOZ", subtitle: "credenza de madera", year: 2026, category: "Design",
+    body: [{ type: "p", text: "Credenza de madera diseñada para mi padre: fotos de estudio y planos de fabricación." }],
+  }),
+];
+// Tools: each has a logo (its thumbnail), screenshots and charts drawn by portfolio-sources/tools-graphics.py.
+const tool = (slug: string, files: string[], d: Pick<Project, "title" | "subtitle" | "year" | "link" | "body">): Extra => ({
+  slug, cover: 1, square: "", backdrop: "", ink: "", inkBackdrop: "", collaborators: [], category: "Tool", ...d,
+  base: `/alternative/projects/${slug}/`,
+  images: files.map((file) => ({ file, title: "", desc: "" })),
+});
+export const toolProjects: Extra[] = [
+  tool("mapea", ["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg", "06.jpg"], {
+    title: "MAPEA", subtitle: "análisis urbano lote a lote", year: 2026, link: "https://sebastianortizdezevallos.com/mapea-app/",
+    body: [
+      { type: "p", text: "Herramienta de inversión inmobiliaria con cabeza de urbanista. Lee un distrito parcela a parcela y le pone a cada lote los mismos doce valores: lo que dice la norma, si está en venta, lo que podría valer y cómo es la ciudad a su alrededor." },
+      { type: "p", text: "Una sola base de código sirve para cualquier ciudad: hoy Barranco, en Lima, y Carabanchel, en Madrid, con 9.979 lotes y datos oficiales del Catastro y del planeamiento. Lo que la distingue son los cuatro índices urbanos, en escala absoluta de 0 a 100, que salen de OpenStreetMap y significan lo mismo en las dos ciudades." },
+      { type: "p", text: "Navegador con filtros, comparador de lotes, cálculo de cabida y una extensión de navegador que marca en el mapa los anuncios en venta de idealista y fotocasa." },
+    ],
+  }),
+  tool("visor-goya", ["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg", "06.jpg", "07.jpg"], {
+    title: "Visor Goya", subtitle: "interior en 3D con su presupuesto", year: 2026, link: "",
+    body: [
+      { type: "p", text: "Visor web de un interior con su presupuesto de mobiliario. El modelo de Rhino se exporta tal cual y cada pieza de la hoja de compras es un objeto en 3D: se recorre el piso, se entra en cada ambiente y se cambian, ocultan o comparan las opciones mientras el total se recalcula." },
+      { type: "p", text: "Hecho para la reforma de Goya 58: 49 piezas en seis ambientes, puertas, lámparas y estores que se abren y se encienden. El cliente entra con clave y lo que elige queda guardado en su dispositivo." },
+    ],
+  }),
+  tool("telar", ["01.jpg", "02.jpg", "03.jpg"], {
+    title: "Telar generator", subtitle: "patrones para una pieza textil", year: 2026, link: "",
+    body: [
+      { type: "p", text: "Generador paramétrico para una obra de Ale: cuatro telares colgados en una red fija de rombos cuyos colores, juntos, dibujan una figura. Separados, la figura desaparece." },
+      { type: "p", text: "Se dibuja la figura a mano o por puntos y la herramienta reparte los colores rombo a rombo, con ruido, porosidad y grano para que el tejido no parezca impreso. Los diseños se guardan en línea y se exportan para tejer." },
+    ],
+  }),
+];
+// La Bienvenida keeps its original-site entry but shows its /alternative photograph.
+const own = (slug: string, n: number) => {
+  const p = projects.find((x) => x.slug === slug)!;
+  return { ...p, cover: 1, base: `/alternative/projects/${slug}/`, images: Array.from({ length: n }, (_, i) => ({ file: `${String(i + 1).padStart(2, "0")}.jpg`, title: "", desc: "" })) } as Extra;
+};
+const owned = [own("la-bienvenida", 1)];
+export const allProjects: Project[] = [...projects.filter((p) => !owned.some((o) => o.slug === p.slug)), ...extras, ...owned, ...toolProjects];
+export const imageBase = (p: Project) => (p as Extra).base ?? `/images/${p.slug}/full/`;
+
 const bySlug = (slugs: string[]) =>
-  slugs.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);
+  slugs.map((s) => allProjects.find((p) => p.slug === s)!).filter(Boolean);
 
 export const work = {
-  research: bySlug(["secciones-de-sonido", "master-advanced-architecture", "algoritmia"]),
+  research: bySlug(["secciones-de-sonido", "master-advanced-architecture", "algoritmia", "cph-mothership"]),
   builtArch: bySlug(Object.keys(built).filter((s) => built[s])),
   unbuiltArch: bySlug(Object.keys(built).filter((s) => !built[s])),
-  furniture: bySlug(["fable", "foldable-breakfast-table"]),
+  furniture: bySlug(["fable", "foldable-breakfast-table", "consola-goz"]),
+  tools: toolProjects,
 };
 
 export const t = (lang: Lang) => {
@@ -50,8 +120,8 @@ export const t = (lang: Lang) => {
       ? ["Arquitecto", "Diseñador computacional", "Forward deployed creative"]
       : ["Architect", "Computational designer", "Forward deployed creative"],
     nav: (es
-      ? { research: "Investigación", arch: "Arquitectura", furniture: "Muebles", tools: "Herramientas", feral: "Feral Taxonomy", cv: "CV", contact: "Contacto" }
-      : { research: "Research", arch: "Architecture", furniture: "Furniture", tools: "Tools", feral: "Feral Taxonomy", cv: "CV", contact: "Contact" }) as Record<Tab, string>,
+      ? { research: "Investigación", arch: "Arquitectura", furniture: "Muebles", tools: "Herramientas", cv: "CV", contact: "Contacto" }
+      : { research: "Research", arch: "Architecture", furniture: "Furniture", tools: "Tools", cv: "CV", contact: "Contact" }) as Record<Tab, string>,
     summary: es
       ? "Arquitecto, urbanista y diseñador computacional, con base en Madrid. Trabajo entre el proyecto de arquitectura, el análisis urbano y el desarrollo de herramientas de diseño."
       : "Architect, urbanist and computational designer based in Madrid. I work across architectural design, urban analysis and the development of design tools.",
@@ -61,30 +131,13 @@ export const t = (lang: Lang) => {
     toolsText: es
       ? "Desarrollo herramientas que automatizan partes del proceso de diseño y visualización: leer una ciudad parcela a parcela, generar un patrón a partir de una figura, presentar un interior con su presupuesto. Las uso en mis proyectos y las implanto en otros estudios mediante consultoría y cursos."
       : "I develop tools that automate parts of the design and visualisation process: reading a city plot by plot, generating a pattern from a figure, presenting an interior with its budget. I use them in my own projects and implement them in other studios through consultancy and courses.",
-    tools: [
-      {
-        name: "Mapea",
-        line: es ? "Analiza la ciudad lote a lote, con los mismos doce valores en cualquier ciudad." : "Reads the city lot by lot, with the same twelve values in any city.",
-        href: "/mapea-app/",
-        state: es ? "Público" : "Public",
-      },
-      {
-        name: es ? "Visor Goya" : "Goya viewer",
-        line: es ? "Visor 3D de un interior con su presupuesto de mobiliario, opción por opción." : "3D viewer of an interior with its furniture budget, option by option.",
-        href: "/goya58/",
-        state: es ? "Con clave" : "Password",
-      },
-      {
-        name: "Telar generator",
-        line: es ? "Genera el patrón de un telar: una red de rombos cuyos colores forman una figura." : "Generates a loom pattern: a rhombus net whose colours form a figure.",
-        href: "/telar-generator-by-ale/",
-        state: es ? "Con clave" : "Password",
-      },
-    ],
     services: es ? ["Consultoría", "Cursos"] : ["Consultancy", "Courses"],
     feral: {
       title: "Feral Taxonomy",
-      note: es ? "Serie de imágenes hechas en Midjourney." : "An image series made in Midjourney.",
+      note: es ? "La imagen sintética y su circulación automatizada." : "The synthetic image and its automated circulation.",
+      abstract: es
+        ? "Feral Taxonomy propone un archivo de especies sin referente: criaturas que no fueron observadas sino generadas, y cuya clasificación precede a su existencia. Si la taxonomía fue el dispositivo con el que la modernidad ordenó lo vivo, aquí el orden se invierte y el algoritmo ocupa el lugar del naturalista. La imagen deviene salvaje, en el sentido de lo que escapa a la domesticación del autor; también su difusión, delegada a un sistema que publica sin intención. El proyecto interroga los límites de la imagen generada por inteligencia artificial y de la automatización en Instagram: qué queda de la autoría, del archivo y de la mirada cuando producir y circular dejan de ser actos humanos."
+        : "Feral Taxonomy proposes an archive of species without referent: creatures that were not observed but generated, and whose classification precedes their existence. If taxonomy was the apparatus through which modernity ordered the living, here the order is inverted and the algorithm takes the place of the naturalist. The image becomes feral, in the sense of what escapes the author's domestication; so does its circulation, delegated to a system that publishes without intention. The project questions the limits of AI-generated imagery and of automation on Instagram: what remains of authorship, of the archive and of the gaze once producing and circulating cease to be human acts.",
       link: es ? "@feral_taxonomy en Instagram" : "@feral_taxonomy on Instagram",
       url: "https://www.instagram.com/feral_taxonomy/",
     },
@@ -96,6 +149,7 @@ export const t = (lang: Lang) => {
         ? [
             { h: "Experiencia", rows: [["2024–2026", "KEO International Consultants, Dubái. Diseño conceptual de edificios en altura y media altura en Kuwait, EAU y Arabia Saudí."], ["2023–2024", "WMA Architects, Barcelona. Consultorías para NEOM."]] },
             { h: "Formación", rows: [["2023", "Máster en Arquitectura Avanzada, IAAC, Barcelona."], ["2021", "Arquitectura y Urbanismo, PUCP, Lima."]] },
+            { h: "Logros académicos", rows: [["2018", "Workshop PUCP–ETH Zürich, «A Room for Archeologists and Kids»."], ["", "Mención sobresaliente."], ["", "Academic Award of Excellence."]] },
             { h: "Herramientas propias", rows: [["Pongo", "Plugin para Grasshopper, publicado en Food4Rhino."], ["Mapea", "Análisis urbano parcela a parcela."]] },
             { h: "Software", rows: [["", "Rhinoceros, Grasshopper, Revit, QGIS, Blender, Unreal, TouchDesigner, Python, C#."]] },
             { h: "Idiomas", rows: [["", "Español nativo, inglés C1, alemán C1."]] },
@@ -103,6 +157,7 @@ export const t = (lang: Lang) => {
         : [
             { h: "Experience", rows: [["2024–2026", "KEO International Consultants, Dubai. Concept design of high- and mid-rise buildings in Kuwait, the UAE and Saudi Arabia."], ["2023–2024", "WMA Architects, Barcelona. Consultancies for NEOM."]] },
             { h: "Education", rows: [["2023", "Master in Advanced Architecture, IAAC, Barcelona."], ["2021", "Architecture and Urbanism, PUCP, Lima."]] },
+            { h: "Academic achievements", rows: [["2018", "PUCP–ETH Zürich workshop, “A Room for Archeologists and Kids”."], ["", "Mención sobresaliente (distinction)."], ["", "Academic Award of Excellence."]] },
             { h: "Own tools", rows: [["Pongo", "Grasshopper plugin, published on Food4Rhino."], ["Mapea", "Plot-by-plot urban analysis."]] },
             { h: "Software", rows: [["", "Rhinoceros, Grasshopper, Revit, QGIS, Blender, Unreal, TouchDesigner, Python, C#."]] },
             { h: "Languages", rows: [["", "Spanish (native), English C1, German C1."]] },

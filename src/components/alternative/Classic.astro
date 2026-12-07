@@ -1,0 +1,147 @@
+---
+// The original site's look (coloured square on a dissolving backdrop) with /alternative's menu.
+// Every /alternative page goes through here: the square is the page.
+import Base from "../../layouts/Base.astro";
+import { pageColors } from "../../data/colors";
+import { t as text, routes, tabs, type Lang, type Tab } from "./site";
+
+interface Props {
+  lang: Lang; title?: string; otherHref: string; current?: Tab; colorIndex: number;
+  fit?: boolean; split?: boolean; back?: string; square?: string; backdrop?: string; ink?: string;
+}
+const { lang, title, otherHref, current, colorIndex, fit = false, split = false, back } = Astro.props;
+const t = text(lang);
+const r = routes(lang);
+const c = pageColors(colorIndex);
+const nav = tabs.map((k) => ({ href: r.tab(k), label: t.nav[k], current: current === k }));
+const langs = lang === "es" ? [["ES", null], ["EN", otherHref]] : [["ES", otherHref], ["EN", null]];
+const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "Pastel", "Monochrome"];
+---
+
+<Base
+  title={title ? `${title} · ${t.name}` : t.name} description={t.summary}
+  colorIndex={colorIndex} square={Astro.props.square || c.square} backdrop={Astro.props.backdrop || c.backdrop} ink={Astro.props.ink || c.ink}
+  staticFit={fit} layout={split ? "split" : "square"} back={back} nav={nav} home={r.home} lang={lang}
+>
+  <Fragment slot="corners">
+    <div class="corners__pal" role="group" aria-label={lang === "es" ? "Paleta" : "Palette"}>
+      {palettes.map((name, i) => <button type="button" data-pal={i + 1} title={name} aria-label={name}>{i + 1}</button>)}
+    </div>
+    <div class="corners__lang">
+      {langs.map(([l, href]) => href ? <a href={href} lang={l.toLowerCase()}>{l}</a> : <span aria-current="true">{l}</span>)}
+    </div>
+    <script is:inline>
+      // Site palette, kept per device: 1 = the site's own colours, 2 = muted architecture tones, 3 = monochrome
+      // (colour only in the images). Runs before the backdrop canvas reads --backdrop, so nothing flashes.
+      (() => {
+        const pal = localStorage.getItem("alt-palette") || "1";
+        const tones = { // every colour of src/data/colors.ts -> its muted counterpart
+          "#e2231a": "#a8705a", "#111110": "#3b3a38", "#f2b705": "#d8bb77", "#3d1e8a": "#7e828c",
+          "#1b2ed6": "#8e9aa6", "#6f8a00": "#9a9670", "#6a1b9a": "#bfa299", "#0d8a8a": "#778c83",
+          "#ff4d8d": "#d7b8ae", "#f25c05": "#b98b73", "#0f8a3d": "#8a9384", "#b5d400": "#c6b695", "#f4f1ea": "#e6e1d6",
+        };
+        const ink = (h) => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > 0.58 ? "#111110" : "#ffffff"; };
+        const b = document.body, st = b.style, get = (v) => st.getPropertyValue(v).trim().toLowerCase();
+        if (pal !== "1") {
+          const sq = pal === "3" ? "#ffffff" : tones[get("--paper")] || get("--paper");
+          const bd = pal === "3" ? "#ecebe8" : tones[get("--backdrop")] || get("--backdrop");
+          st.setProperty("--paper", sq); st.setProperty("--backdrop", bd);
+          st.setProperty("--ink", ink(sq)); st.setProperty("--ink-corner", ink(bd));
+          b.classList.toggle("ink-light", ink(sq) === "#ffffff"); b.classList.toggle("ink-dark", ink(sq) !== "#ffffff");
+          document.documentElement.dataset.backdrop = bd;
+          document.documentElement.dataset.palette = pal;
+        }
+        document.querySelectorAll(".corners__pal button").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.pal === pal));
+          btn.onclick = () => { localStorage.setItem("alt-palette", btn.dataset.pal); location.reload(); };
+        });
+      })();
+    </script>
+  </Fragment>
+  <slot />
+  {split && <Fragment slot="gallery"><slot name="gallery" /></Fragment>}
+</Base>
+
+<style is:global>
+  /* The menu never touches the square: every square leaves a clear band above and below it,
+     taller than the menu, the name and the MAPEA mark. */
+  :root {
+    --clear: 96px; --side: var(--clear);
+    --S: min(92vw, calc(100dvh - 2 * var(--clear)), 1100px);
+  }
+  .square--single { width: var(--S); }
+  .square--content, .square--gallery { width: min(42vw, calc(100dvh - 2 * var(--clear))); }
+
+  /* Tab pages: the square appears, then opens into the whole field between the bands,
+     and its contents come in once it is open. Everything inside is sized to fit, never to scroll. */
+  .square--single:has(.opened) {
+    aspect-ratio: auto;
+    width: calc(100vw - 2 * var(--side));
+    height: calc(100dvh - 2 * var(--clear));
+    animation: sq-open 0.9s cubic-bezier(0.7, 0, 0.2, 1) 0.35s both;
+  }
+  @keyframes sq-open { from { width: var(--S); height: var(--S); } }
+  .square:has(.opened) .square__scroll { overflow: hidden; }
+  .square:has(.opened) .square__scroll > main { height: 100%; min-height: 0; }
+  .opened { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 1rem; animation: sq-in 0.5s ease 1.15s both; }
+  @keyframes sq-in { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .square--single:has(.opened), .opened { animation: none; } }
+
+  :root { --gc: 6; }
+  /* Each cell is the largest square that lets --gc columns and two rows fit; cells keep one even gap. */
+  .cards { flex: 1 1 0; min-height: 0; container-type: size; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 1rem; list-style: none; padding: 0; margin: 0; }
+  .cards > li { --cell: min((100cqw - (var(--gc) - 1) * 1rem) / var(--gc) - 0.5px, (100cqh - 1rem) / 2); flex: none; width: var(--cell); height: var(--cell); }
+  .card { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+  .card:hover { opacity: 1; }
+  /* Square thumbnails: the image is the largest square that fits the cell. Its text sits on it, shown on hover. */
+  .card__img { flex: 1 1 0; min-height: 0; container-type: size; position: relative; }
+  .card__img img { display: block; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); object-fit: cover; max-width: none; }
+  .card__cap {
+    position: absolute; top: 0; left: 0; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh);
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 0.3rem; padding: 0.7rem;
+    background: linear-gradient(transparent 35%, rgb(0 0 0 / 0.62)); color: #fff; opacity: 0; transition: opacity 0.2s ease;
+  }
+  .card:hover .card__cap, .card:focus-visible .card__cap { opacity: 1; }
+  .card__cap .card__n, .card__cap .card__s { color: rgb(255 255 255 / 0.8); }
+  .card__n { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+  .card__t { font-family: var(--font-display); text-transform: uppercase; font-size: clamp(0.72rem, 1.5cqi, 1.15rem); line-height: 1; letter-spacing: -0.01em; }
+  .card__s { font-size: clamp(0.78rem, 1.2cqi, 0.98rem); line-height: 1.3; color: var(--ink-muted); }
+
+  /* Seven menu entries instead of three: let them wrap before they reach the name. */
+  .corners__nav { flex-wrap: wrap; gap: 6px 20px; max-width: calc(100% - 260px); }
+  /* Bottom corners: palette (left) and language (right). */
+  .corners__pal, .corners__lang {
+    position: absolute; bottom: 20px; display: flex; gap: 14px; pointer-events: auto;
+    font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-corner);
+  }
+  .corners__pal { left: 20px; }
+  .corners__lang { right: 20px; }
+  .corners__pal button { all: unset; cursor: pointer; opacity: 0.55; }
+  .corners__pal button:hover, .corners__lang a:hover { opacity: 1; }
+  .corners__lang a { opacity: 0.55; }
+  .corners__pal button[aria-pressed="true"], .corners__lang [aria-current] { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+  .corners__pal button:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+  /* MAPEA has its own place under Tools: no corner mark here. */
+  .corners__mapea { display: none; }
+  /* Titles break only between words, never inside one; the size leaves room for the longest word. */
+  h1, h2, h3 { hyphens: manual; word-break: normal; overflow-wrap: normal; }
+  .project__title { font-size: clamp(1.6rem, 9cqi, 4rem); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    :root { --clear: 124px; --side: 12px; --S: min(calc(100vw - 24px), calc(100dvh - 2 * var(--clear))); }
+    .square--content, .square--gallery { width: min(calc((100dvh - 2 * var(--clear) - 24px) / 2), calc(100vw - 24px)); }
+    .squares { justify-content: center; gap: 24px; }
+    .card__s { display: none; }
+    .card__t { font-size: 0.72rem; }
+    .opened { gap: 0.7rem; }
+    :root { --gc: 3; }
+  }
+  @media (max-width: 640px) {
+    .corners__nav { left: 12px; right: 12px; transform: none; max-width: none; justify-content: center; }
+    .corners .site-nav { font-size: 0.8rem; gap: 6px 14px; }
+    .corners__pal, .corners__lang { bottom: 12px; font-size: 0.7rem; }
+    .corners__pal { left: 12px; }
+    .corners__lang { right: 12px; }
+  }
+</style>

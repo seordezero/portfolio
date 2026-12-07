@@ -1,6 +1,6 @@
 ---
-// Architecture: an atlas. Equal frames, images contained on a pale ground, lots of air.
-import Layout from "./Layout.astro";
+// Architecture: the square opens onto one even grid of every project; built / unbuilt is a filter, not a division.
+import Classic from "./Classic.astro";
 import { t as text, routes, work, type Lang } from "./site";
 import { cover } from "./cover";
 
@@ -9,43 +9,47 @@ const { lang } = Astro.props;
 const t = text(lang);
 const r = routes(lang);
 const s = t.sections;
-const groups = [[s.built, work.builtArch], [s.unbuilt, work.unbuiltArch]] as const;
-let n = 0;
+const list = [
+  ...work.builtArch.map((p) => ({ p, g: "built" })),
+  ...work.unbuiltArch.map((p) => ({ p, g: "unbuilt" })),
+];
+const filters = [
+  ["all", lang === "es" ? "Todo" : "All", list.length],
+  ["built", s.built, work.builtArch.length],
+  ["unbuilt", s.unbuilt, work.unbuiltArch.length],
+] as const;
 ---
 
-<Layout lang={lang} title={t.nav.arch} otherHref={routes(t.other.lang).tab("arch")} current="arch">
-  <section class="page">
-    <h1 class="section-title rule">{t.nav.arch}</h1>
-    {groups.map(([label, list]) => list.length > 0 && (
-      <div class="group">
-        <h2 class="label">{label} <span class="muted">{list.length}</span></h2>
-        <ul class="atlas">
-          {list.map((p) => (
-            <li>
-              <a href={r.project(p.slug)}>
-                <span class="frame"><img src={cover(p)} alt="" loading="lazy" /></span>
-                <span class="label muted">A {String(++n).padStart(2, "0")}</span>
-                <span class="atlas__t">{p.title}</span>
-                <span class="muted">{p.subtitle}, {p.year}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ))}
-  </section>
-</Layout>
+<Classic lang={lang} title={t.nav.arch} otherHref={routes(t.other.lang).tab("arch")} current="arch" colorIndex={11}>
+  <div class="opened arch">
+    <h1 class="sr-only">{t.nav.arch}</h1>
+    <fieldset class="info__top filter">
+      <legend class="sr-only">{lang === "es" ? "Filtrar" : "Filter"}</legend>
+      {filters.map(([id, label, count], i) => (
+        <label><input type="radio" name="f" value={id} checked={i === 0} /> {label} · {count}</label>
+      ))}
+    </fieldset>
+    <ul class="cards">
+      {list.map(({ p, g }, i) => (
+        <li data-g={g}>
+          <a class="card" href={r.project(p.slug)}>
+            <span class="card__img"><img src={cover(p)} alt="" loading="lazy" /><span class="card__cap">
+            <span class="card__n">A {String(i + 1).padStart(2, "0")}</span>
+            <span class="card__t">{p.title}</span>
+            <span class="card__s">{p.subtitle}, {p.year}</span>
+          </span></span></a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Classic>
 
 <style>
-  .group { margin-top: 12vh; }
-  .group > .label { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
-  .atlas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9vh 4vw; margin-top: 6vh; }
-  .atlas a { display: grid; gap: 4px; }
-  .atlas a:hover { text-decoration: none; }
-  .atlas a:hover .atlas__t { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  .frame { aspect-ratio: 1; background: #f0efec; display: grid; place-items: center; padding: 12%; margin-bottom: 14px; }
-  .frame img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-  .atlas__t { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
-  @media (max-width: 900px) { .atlas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .atlas { grid-template-columns: minmax(0, 1fr); } }
+  .filter { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
+  .filter label { cursor: pointer; opacity: 0.55; }
+  .filter label:has(:checked) { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+  .filter label:has(:focus-visible) { outline: 1px solid currentColor; outline-offset: 3px; }
+  .filter input { position: absolute; opacity: 0; pointer-events: none; }
+  .arch:has([value="built"]:checked) li[data-g="unbuilt"],
+  .arch:has([value="unbuilt"]:checked) li[data-g="built"] { display: none; }
 </style>
