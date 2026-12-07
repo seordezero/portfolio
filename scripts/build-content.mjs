@@ -60,7 +60,12 @@ function parseProjectTxt(text) {
   for (const raw of bodyText.split(/\n\s*\n/)) {
     const block = raw.trim();
     if (!block) continue;
-    if (block.startsWith("# ")) body.push({ type: "h2", text: block.slice(2).trim() });
+    if (block.startsWith("# ")) {
+      // A heading line can be followed directly by its paragraph, with no blank line between them.
+      const [head, ...rest] = block.split("\n");
+      body.push({ type: "h2", text: head.slice(2).trim() });
+      if (rest.length) body.push({ type: "p", text: rest.join(" ").trim() });
+    }
     else body.push({ type: "p", text: block.split("\n").join(" ").trim() });
   }
   return { meta, body };

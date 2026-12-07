@@ -28,15 +28,10 @@ const linkLabel = p.link.replace(/^https?:\/\//, "").replace(/\/$/, "");
     <div class="project__year">{p.year} · {t.nav[tab]}</div>
     <h1 class="project__title">{p.title}</h1>
     {p.subtitle && <p class="project__subtitle">{p.subtitle}</p>}
+    {p.collaborators.length > 0 && <p class="project__with">{lang === "es" ? "Con" : "With"} {p.collaborators.join(", ")}</p>}
     <div class="project__body">
       {p.body.map((b) => (b.type === "h2" ? <h2>{b.text}</h2> : <p>{b.text}</p>))}
     </div>
-    {p.collaborators.length > 0 && (
-      <div class="collab">
-        <p class="collab__label">{lang === "es" ? "Colaboradores" : "Collaborators"}</p>
-        <p class="collab__names">{p.collaborators.join(", ")}</p>
-      </div>
-    )}
     {p.link && (
       <div class="collab">
         <p class="collab__label">{lang === "es" ? "Visitar" : "Visit"}</p>
@@ -46,3 +41,23 @@ const linkLabel = p.link.replace(/^https?:\/\//, "").replace(/\/$/, "");
   </article>
   <Gallery slot="gallery" slug={p.slug} images={images} alt={p.title} base={(p as { base?: string }).base} />
 </Classic>
+
+<script is:inline>
+  // The text square never scrolls: everything in it is sized by --k, and --k is the largest scale (up to 1) at which
+  // the whole text fits. Long texts get smaller type, short ones keep the full size.
+  (function () {
+    var fit = function () {
+      var box = document.querySelector(".square--content .square__scroll");
+      var a = box && box.querySelector(".project");
+      if (!a) return;
+      var fits = function (k) { a.style.setProperty("--k", k); return box.scrollHeight <= box.clientHeight + 1; };
+      if (fits(1)) return;
+      var lo = 0.2, hi = 1;
+      for (var i = 0; i < 14; i++) { var m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
+      fits(lo);
+    };
+    fit();
+    if (document.fonts) document.fonts.ready.then(fit);
+    var t; addEventListener("resize", function () { clearTimeout(t); t = setTimeout(fit, 80); });
+  })();
+</script>

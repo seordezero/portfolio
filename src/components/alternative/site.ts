@@ -68,9 +68,8 @@ export const toolProjects: Extra[] = [
   tool("mapea", ["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg", "06.jpg"], {
     title: "MAPEA", subtitle: "análisis urbano lote a lote", year: 2026, link: "https://sebastianortizdezevallos.com/mapea-app/",
     body: [
-      { type: "p", text: "Herramienta de inversión inmobiliaria con cabeza de urbanista. Lee un distrito parcela a parcela y le pone a cada lote los mismos doce valores: lo que dice la norma, si está en venta, lo que podría valer y cómo es la ciudad a su alrededor." },
-      { type: "p", text: "Una sola base de código sirve para cualquier ciudad: hoy Barranco, en Lima, y Carabanchel, en Madrid, con 9.979 lotes y datos oficiales del Catastro y del planeamiento. Lo que la distingue son los cuatro índices urbanos, en escala absoluta de 0 a 100, que salen de OpenStreetMap y significan lo mismo en las dos ciudades." },
-      { type: "p", text: "Navegador con filtros, comparador de lotes, cálculo de cabida y una extensión de navegador que marca en el mapa los anuncios en venta de idealista y fotocasa." },
+      { type: "p", text: "Herramienta de inversión inmobiliaria con cabeza de urbanista: da a cada lote de un distrito los mismos doce valores, de lo que dice la norma a la ciudad que lo rodea." },
+      { type: "p", text: "Una sola base de código para Barranco, en Lima, y Carabanchel, en Madrid, con cuatro índices urbanos de 0 a 100 que significan lo mismo en las dos. Incluye navegador, comparador, cabida y una extensión que marca en el mapa los anuncios en venta." },
     ],
   }),
   tool("visor-goya", ["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg", "06.jpg", "07.jpg"], {

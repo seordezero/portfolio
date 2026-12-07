@@ -602,37 +602,49 @@ p { margin: 1rem 0; max-width: 68ch; }
   justify-content: space-between;
 }
 
-/* Project page */
-.project { width: 100%; margin: 0; }
+/* Project page. The text square never scrolls: every size here is in em of .project, scaled by --k, which the page
+   script sets to the largest value (up to 1) at which the whole text fits. */
+.square--content .square__scroll { overflow: hidden; }
+.project { width: 100%; margin: 0; font-size: calc(1rem * var(--k, 1)); }
 
 .project__year {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.72em;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--ink-faint);
-  margin-bottom: 1rem;
+  margin-bottom: 1.4em;
 }
 
-.project__title { margin-bottom: 1rem; }
+.project h1.project__title { margin-bottom: 0.2em; font-size: calc(min(13cqi, 5rem) * var(--k, 1)); }
 
 .project__subtitle {
   font-family: var(--font-italic);
   font-style: italic;
   color: var(--ink-muted);
-  font-size: clamp(1.25rem, 3vw, 1.6rem);
-  margin-bottom: 3rem;
+  font-size: 1.45em;
+  margin-bottom: 2em;
+}
+
+/* Co-authors: one small mono line under the subtitle. */
+.project__with {
+  font-family: var(--font-mono);
+  font-size: 0.68em;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  margin: -1.3em 0 2.6em;
 }
 
 .project__body {
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: 1.25em;
   line-height: 1.7;
 }
 
-.project__body p { margin: 1.4rem 0; }
+.project__body p { margin: 1.1em 0; }
 .project__body em { font-style: italic; }
-.project__body h2 { margin-top: 3rem; margin-bottom: 1rem; }
+.project__body h2 { margin-top: 2em; margin-bottom: 0.6em; font-size: 1.28em; }
 
 /* One-slide-at-a-time thumbnail carousel (right gallery square) */
 .carousel {
@@ -1006,9 +1018,9 @@ p { margin: 1rem 0; max-width: 68ch; }
   .lede { margin: 0 auto; font-size: clamp(1.5rem, 7cqi, 2.1rem); }
 
   /* Project text — bigger and clearly readable */
-  .project__year { font-size: 0.85rem; }
-  .project__subtitle { font-size: clamp(1.3rem, 4.5vw, 1.7rem); }
-  .project__body { font-size: 1.3rem; line-height: 1.7; }
+  .project__year { font-size: 0.85em; }
+  .project__subtitle { font-size: 1.5em; }
+  .project__body { font-size: 1.3em; line-height: 1.7; }
   .collab__names { font-size: clamp(1.35rem, 4.5vw, 1.7rem); }
 
   /* About / Contact — bigger text; scroll if it doesn't fit */

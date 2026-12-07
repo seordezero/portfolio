@@ -1,17 +1,6 @@
 Title: Algoritmia
 Subtitle: proyecto de fin de carrera, PUCP
 
-Uno de los problemas urbanos más relevantes de Lima es la expansión no planificada de la ciudad que empezó a finales de los años cincuenta. Este fenómeno se conoce como autourbanización: la gente vive mientras urbaniza, no después. Esto ha traído muchos problemas a toda la ciudad y sobre todo a quienes viven en la expansión. El riesgo principal es estructural, por la actividad sísmica que amenaza la integridad de las casas y la vida de sus habitantes, pero hay otros: la falta de espacios públicos y verdes, la falta de infraestructura y servicios, y la delincuencia y los malos hábitos que degradan la calidad de vida en estos lugares.
+Desde finales de los años cincuenta Lima crece por autourbanización: la gente vive mientras urbaniza. En Alto Perú, Chorrillos, eso deja casas en riesgo sísmico y barrios sin espacio público ni servicios.
 
-Por eso quise hacer una propuesta que atendiera a la vez los riesgos estructurales y los urbano-sociales. Sabía que el paradigma moderno de la planificación urbana estandarizada no iba a servir para una realidad tan compleja y que necesitaba entender la ciudad en términos más recientes para poder ofrecer una solución. El trabajo de Yona Friedman y el GEAM me ayudó en ese sentido, porque su concepto de arquitectura móvil se adaptaba bastante bien a lo que en la misma época ya ocurría al otro lado del mundo. Así decidí trabajar desde un enfoque paramétrico: leer primero la ciudad y luego modificarla según sus propias dinámicas.
-
-# Lugar
-El proyecto se sitúa en Alto Perú, una de las primeras expansiones de Lima, que sigue creciendo al sur de la bahía, en el distrito de Chorrillos. Tras una recogida exhaustiva de datos a partir de planos de la ciudad, fotografía aérea y visitas al lugar, pude determinar qué casas presentaban más riesgo y definir una serie de grupos. Como derribar lo existente no era una opción, por sus implicaciones sociales, económicas y culturales, decidí trabajar desde fuera.
-
-# Método
-Empecé a dibujar distintas estructuras exteriores que pudieran contener el edificio en un sismo y servir de apoyo a nuevos niveles superiores. Después escribí un algoritmo que tomaba distintas huellas de edificios y creaba para cada una su estructura exterior, manteniendo en todas la misma coherencia y los mismos principios.
-
-Para el diseño de estas nuevas estructuras consideré que una planta se usaría como área común para los habitantes, ya que la mayoría de estas casas las comparte más de una familia y con el tiempo se vuelven multifamiliares. Además programé un algoritmo que determinaba cuántos niveles nuevos podía crecer cada casa sin generar demasiada sombra a nivel del suelo. Por último, decidí que algunos de los niveles superiores se destinarían a espacios públicos o servicios, como gimnasios, guarderías, galerías de arte y centros de reunión. Para ello escribí también un algoritmo que mapeaba los servicios existentes y distribuía los nuevos en las zonas que no tenían ningún programa público cerca.
-
-# Resultado
-Este proyecto me ayudó a entender una situación compleja y a plantear estrategias creativas que partieran de la realidad y trabajaran con sus dinámicas en lugar de en su contra. Creo que este trabajo preliminar sienta las bases para nuevas formas de abordar este tipo de problema en Lima y en Latinoamérica, porque el peligro es inminente y la manera en que los gobiernos lo abordan hoy está desfasada y no sirve a una escala mayor.
+Derribar no era una opción, así que el proyecto trabaja desde fuera. Tras cruzar planos, fotografía aérea y visitas, definí grupos de casas en riesgo y escribí algoritmos para tres cosas: una estructura exterior para cada huella que la contenga en un sismo y sostenga nuevos niveles; cuánto puede crecer cada casa sin dar sombra a la calle; y dónde poner en los niveles altos los servicios que faltan, en las zonas que no tienen ninguno cerca.
