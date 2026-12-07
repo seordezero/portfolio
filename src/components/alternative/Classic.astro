@@ -86,6 +86,10 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
   .opened { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 1rem; animation: sq-in 0.5s ease 1.15s both; }
   @keyframes sq-in { from { opacity: 0; transform: translateY(8px); } }
   @media (prefers-reduced-motion: reduce) { .square--single:has(.opened), .opened { animation: none; } }
+  /* From one open page to another the square stays put; only the new contents fade in, nothing moves. */
+  html.from-open .square--single:has(.opened) { animation: none; }
+  html.from-open .opened { animation: sq-fade 0.6s ease both; }
+  @keyframes sq-fade { from { opacity: 0; } }
 
   :root { --gc: 6; }
   /* Each cell is the largest square that lets --gc columns and two rows fit; cells keep one even gap. */

@@ -54,8 +54,18 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
       // the canvas then slowly dissolves to this page's backdrop.
       try {
         var prev = sessionStorage.getItem("fxBackdrop");
-        document.documentElement.style.backgroundColor =
-          prev || document.documentElement.dataset.backdrop;
+        var h = document.documentElement.style;
+        h.backgroundColor = prev || document.documentElement.dataset.backdrop;
+        // Left mid-dissolve: under the saved frame, use the colour most of it shows, not the target.
+        var cells = JSON.parse(sessionStorage.getItem("fxCells") || "null");
+        if (cells) {
+          var count = {}, best = null;
+          for (var i = 0; i < cells.length; i++) {
+            count[cells[i]] = (count[cells[i]] || 0) + 1;
+            if (!best || count[cells[i]] > count[best]) best = cells[i];
+          }
+          h.backgroundColor = "rgb(" + best + ")";
+        }
       } catch (e) {}
     </script>
 
@@ -70,6 +80,31 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
   </head>
   <body class={inkClass} style={`--paper:${square};--backdrop:${backdrop};--ink:${ink};--ink-corner:${inkBackdrop};`}>
     <canvas id="fx"></canvas>
+    <script is:inline>
+      // Left mid-dissolve: draw the last frame now, while the page is still parsing, so the very first
+      // paint is that frame. (An image or the plain colour showed one frame of the wrong colour.)
+      try {
+        (function () {
+          var cells = JSON.parse(sessionStorage.getItem("fxCells") || "null");
+          var cols = +sessionStorage.getItem("fxCols");
+          if (!cells || !cols) return;
+          var c = document.getElementById("fx"), x = c.getContext("2d"), CELL = 8;
+          var dpr = Math.min(devicePixelRatio || 1, 2);
+          c.width = Math.ceil(innerWidth * dpr); c.height = Math.ceil(innerHeight * dpr);
+          x.setTransform(dpr, 0, 0, dpr, 0, 0);
+          var rows = Math.ceil(cells.length / cols);
+          var s = document.createElement("canvas"); s.width = cols; s.height = rows;
+          var sx = s.getContext("2d"), img = sx.createImageData(cols, rows);
+          for (var n = 0; n < cells.length; n++) {
+            var p = cells[n].split(",");
+            img.data[n * 4] = +p[0]; img.data[n * 4 + 1] = +p[1]; img.data[n * 4 + 2] = +p[2]; img.data[n * 4 + 3] = 255;
+          }
+          sx.putImageData(img, 0, 0);
+          x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+          x.drawImage(s, 0, 0, cols * CELL, rows * CELL);
+        })();
+      } catch (e) {}
+    </script>
 
     <div class="corners">
       <nav class="corners__nav site-nav">
@@ -93,6 +128,29 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
       </a>
       <slot name="corners" />
     </div>
+
+    <script is:inline>
+      // The square blends from the last page's colour into this one's instead of jumping.
+      // Runs after the palette script (in the corners), so it blends between the colours actually shown.
+      (function () {
+        try {
+          var b = document.body, now = b.style.getPropertyValue("--paper").trim();
+          var prev = sessionStorage.getItem("fxPaper");
+          sessionStorage.setItem("fxPaper", now);
+          // Coming from a page whose square was already open: this one starts open too (no shrink and regrow).
+          if (sessionStorage.getItem("fxOpened") === "1") document.documentElement.classList.add("from-open");
+          addEventListener("pagehide", function () {
+            try { sessionStorage.setItem("fxOpened", document.querySelector(".opened") ? "1" : "0"); } catch (e) {}
+          });
+          if (!prev || prev === now || sessionStorage.getItem("fxPath") === location.pathname) return;
+          b.style.setProperty("--paper", prev);
+          requestAnimationFrame(function () { requestAnimationFrame(function () {
+            b.classList.add("blend");
+            b.style.setProperty("--paper", now);
+          }); });
+        } catch (e) {}
+      })();
+    </script>
 
     <div class="frame">
       {layout === "split" ? (
@@ -189,7 +247,7 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
         const canvas = document.getElementById("fx");
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
-        const CELL = 18;
+        const CELL = 8; // small cells, drawn smoothed: soft organic edges instead of squares
         const EDGE = 0.16;
 
         const newBackdrop =
@@ -201,6 +259,10 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
         let SCALE = 0.03, OFFX = 0, OFFY = 0, DURATION = 8000;
 
         let cols = 0, rows = 0, field = null;
+        // One pixel per cell on a small canvas, scaled up with smoothing: the cells blur into each other.
+        const small = document.createElement("canvas");
+        const sctx = small.getContext("2d");
+        let img = null, cur = null;
         const sizeCanvas = () => {
           const dpr = Math.min(devicePixelRatio || 1, 2);
           canvas.width = Math.ceil(innerWidth * dpr);
@@ -209,6 +271,9 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
           cols = Math.ceil(innerWidth / CELL) + 1;
           rows = Math.ceil(innerHeight / CELL) + 1;
           field = new Float32Array(cols * rows);
+          small.width = cols; small.height = rows;
+          img = sctx.createImageData(cols, rows);
+          cur = null;
           for (let j = 0; j < rows; j++)
             for (let i = 0; i < cols; i++)
               field[j * cols + i] = noise(OFFX + i * SCALE, OFFY + j * SCALE);
@@ -226,37 +291,15 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
 
         // Save per-cell pixel state so the next page can resume from here.
         const saveSnapshot = () => {
-          if (!cols || !rows) return;
-          const cells = [];
-          for (let j = 0; j < rows; j++) {
-            for (let i = 0; i < cols; i++) {
-              const px = ctx.getImageData(i * CELL + (CELL >> 1), j * CELL + (CELL >> 1), 1, 1).data;
-              cells.push(px[0] + "," + px[1] + "," + px[2]);
-            }
-          }
+          if (!cur) return;
+          const cells = new Array(cols * rows);
+          for (let n = 0; n < cells.length; n++) cells[n] = cur[n * 4] + "," + cur[n * 4 + 1] + "," + cur[n * 4 + 2];
           try { sessionStorage.setItem("fxCells", JSON.stringify(cells)); } catch (e) {}
+          try { sessionStorage.setItem("fxCols", String(cols)); } catch (e) {}
         };
 
         let rafId = null;
 
-        const setPaperOp = (v) => {
-          document.body.style.setProperty("--paper-op", String(v));
-        };
-
-        // Squares ramp 75% -> 100% at a steady pace: they reach 87.5% exactly
-        // when the dissolve finishes, then keep climbing at the same rate for
-        // another full duration to land at 100% (so total ramp = 2x DURATION).
-        const rampPaperOp = () => {
-          const opStart = performance.now();
-          const opDur = DURATION * 2;
-          setPaperOp(75);
-          const opFrame = (now) => {
-            const q = Math.min(1, (now - opStart) / opDur);
-            setPaperOp(75 + 25 * q);
-            if (q < 1) requestAnimationFrame(opFrame);
-          };
-          requestAnimationFrame(opFrame);
-        };
 
         // animate supports:
         //  - from as a hex string (uniform start color)
@@ -265,7 +308,10 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
           const b = hexToRgb(to);
           const uniformA = from ? hexToRgb(from) : null;
           const start = performance.now();
-          rampPaperOp();
+          const d = img.data;
+          // Parse the snapshot once, not every frame.
+          if (fromCells) fromCells = fromCells.map((c) => c.split(",").map(Number));
+          // The squares stay opaque: at 75 % a pale square took on the backdrop's colour and then jumped back.
           const frame = (now) => {
             const p = Math.min(1, (now - start) / DURATION);
             const pp = p * (1 + 2 * EDGE);
@@ -274,24 +320,28 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
                 const idx = j * cols + i;
                 let a;
                 if (fromCells && idx < fromCells.length) {
-                  const parts = fromCells[idx].split(",");
-                  a = [+parts[0], +parts[1], +parts[2]];
+                  a = fromCells[idx];
                 } else {
                   a = uniformA || [b[0], b[1], b[2]];
                 }
                 const n = field[idx];
                 const t = smooth(n - EDGE, n + EDGE, pp);
-                const r = (a[0] + (b[0] - a[0]) * t) | 0;
-                const g = (a[1] + (b[1] - a[1]) * t) | 0;
-                const bl = (a[2] + (b[2] - a[2]) * t) | 0;
-                ctx.fillStyle = "rgb(" + r + "," + g + "," + bl + ")";
-                ctx.fillRect(i * CELL, j * CELL, CELL + 1, CELL + 1);
+                const o = idx * 4;
+                d[o] = a[0] + (b[0] - a[0]) * t;
+                d[o + 1] = a[1] + (b[1] - a[1]) * t;
+                d[o + 2] = a[2] + (b[2] - a[2]) * t;
+                d[o + 3] = 255;
               }
             }
+            cur = d;
+            sctx.putImageData(img, 0, 0);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(small, 0, 0, cols * CELL, rows * CELL);
             if (p < 1) { rafId = requestAnimationFrame(frame); }
             else { rafId = null; fill(to); }
           };
-          rafId = requestAnimationFrame(frame);
+          frame(start); // first frame now, not on the next tick: the canvas is never blank
         };
 
         // Start (or restart) a dissolve from the stored state to this page's
@@ -299,10 +349,10 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
         const kick = () => {
           const seed = (Math.random() * 4294967295) >>> 0;
           noise = makeNoise(seed);
-          SCALE = 0.022 + Math.random() * 0.02;
+          SCALE = (0.022 + Math.random() * 0.02) * CELL / 18; // same blob size in pixels as the old 18 px cells
           OFFX = Math.random() * 1000;
           OFFY = Math.random() * 1000;
-          DURATION = 6000 + Math.random() * 4000;
+          DURATION = 2500 + Math.random() * 1000;
 
           let prevBackdrop = null;
           let cellSnapshot = null;
@@ -325,8 +375,9 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
           if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
           sizeCanvas();
 
-          const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-          if (!reduced && !samePage && (cellSnapshot || (prevBackdrop && prevBackdrop !== newBackdrop)))
+          // The dissolve is a slow colour change, nothing moves, so it runs even with
+          // "reduce motion" on (Windows reports it whenever animation effects are off).
+          if (!samePage && (cellSnapshot || (prevBackdrop && prevBackdrop !== newBackdrop)))
             animate(prevBackdrop, newBackdrop, cellSnapshot);
           else fill(newBackdrop);
         };
