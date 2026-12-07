@@ -19,6 +19,10 @@ const rows = [
     <div class="info__top">{t.nav.research} · {rows.length}</div>
     <h1 class="sr-only">{t.nav.research}</h1>
     <ol class="cards research">
+      <li class="cards__text">
+        <p class="cards__lead">{t.researchText}</p>
+        <p class="cards__services">{t.services.join(" · ")} — <a href={r.tab("contact")}>{t.nav.contact}</a></p>
+      </li>
       {rows.map((x, i) => (
         <li>
           <a class="card" href={x.href}>

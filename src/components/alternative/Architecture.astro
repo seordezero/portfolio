@@ -30,6 +30,10 @@ const filters = [
       ))}
     </fieldset>
     <ul class="cards">
+      <li class="cards__text">
+        <p class="cards__lead">{t.archText}</p>
+        <p class="cards__services">{t.services.join(" · ")} — <a href={r.tab("contact")}>{t.nav.contact}</a></p>
+      </li>
       {list.map(({ p, g }, i) => (
         <li data-g={g}>
           <a class="card" href={r.project(p.slug)}>

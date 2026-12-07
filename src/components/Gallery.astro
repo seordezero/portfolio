@@ -4,6 +4,7 @@ interface GalleryImage {
   type?: "image" | "video";
   title?: string;
   desc?: string;
+  href?: string; // a link out (a video on YouTube): the slide opens it in a new tab instead of the lightbox
 }
 interface Props {
   slug: string;
@@ -21,12 +22,13 @@ const { slug, images, alt = "", base } = Astro.props;
       {images.map((image, i) => {
         const n = String(i + 1).padStart(2, "0");
         const label = `${alt} — ${i + 1}`;
-        const isVideo = image.type === "video";
+        const isVideo = image.type === "video" || !!image.href;
+        const out = image.href ? { target: "_blank", rel: "noopener noreferrer" } : { "data-lightbox": true };
         return (
           <a
             class={`carousel__item${isVideo ? " carousel__item--video" : ""}`}
-            href={base ? base + image.file : `/images/${slug}/full/${image.file}`}
-            data-lightbox
+            href={image.href || (base ? base + image.file : `/images/${slug}/full/${image.file}`)}
+            {...out}
             data-type={isVideo ? "video" : "image"}
             data-alt={label}
             data-title={image.title || `Plate ${n}`}

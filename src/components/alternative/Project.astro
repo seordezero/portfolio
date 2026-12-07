@@ -51,10 +51,24 @@ const linkLabel = p.link.replace(/^https?:\/\//, "").replace(/\/$/, "");
       var a = box && box.querySelector(".project");
       if (!a) return;
       var fits = function (k) { a.style.setProperty("--k", k); return box.scrollHeight <= box.clientHeight + 1; };
-      if (fits(1)) return;
-      var lo = 0.2, hi = 1;
-      for (var i = 0; i < 14; i++) { var m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
-      fits(lo);
+      var h = a.querySelector(".project__title");
+      h.style.setProperty("--kt", 1);
+      // Phone: the square is too small to hold a text at readable size, so there it scrolls inside instead.
+      var phone = matchMedia("(max-width: 900px)").matches;
+      box.style.overflowY = "";
+      // Below a readable size (0.62, body near 12 px) the type stops shrinking and the text scrolls inside the square.
+      var MIN = 0.62;
+      if (!fits(1) && !phone) {
+        if (!fits(MIN)) box.style.overflowY = "auto";
+        else {
+          var lo = MIN, hi = 1;
+          for (var i = 0; i < 12; i++) { var m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
+          fits(lo);
+        }
+      }
+      // The title never breaks a word: if its longest word is wider than the square, only the title shrinks.
+      var kt = 1;
+      while (kt > 0.3 && h.scrollWidth > h.clientWidth + 1) { kt -= 0.02; h.style.setProperty("--kt", kt); }
     };
     fit();
     if (document.fonts) document.fonts.ready.then(fit);

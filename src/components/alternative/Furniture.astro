@@ -15,6 +15,10 @@ const r = routes(lang);
     <div class="info__top">{t.nav.furniture} · {work.furniture.length}</div>
     <h1 class="sr-only">{t.nav.furniture}</h1>
     <ol class="cards cat">
+      <li class="cards__text">
+        <p class="cards__lead">{t.furnitureText}</p>
+        <p class="cards__services">{t.services.join(" · ")} — <a href={r.tab("contact")}>{t.nav.contact}</a></p>
+      </li>
       {work.furniture.map((p, i) => (
         <li>
           <a class="card" href={r.project(p.slug)}>

@@ -7,6 +7,7 @@ export interface ProjectImage {
   file: string;
   title: string;
   desc: string;
+  href?: string;
 }
 
 export interface BodyBlock {

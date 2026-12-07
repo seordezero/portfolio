@@ -605,6 +605,7 @@ p { margin: 1rem 0; max-width: 68ch; }
 /* Project page. The text square never scrolls: every size here is in em of .project, scaled by --k, which the page
    script sets to the largest value (up to 1) at which the whole text fits. */
 .square--content .square__scroll { overflow: hidden; }
+@media (max-width: 900px) { .square--content .square__scroll { overflow-y: auto; } }
 .project { width: 100%; margin: 0; font-size: calc(1rem * var(--k, 1)); }
 
 .project__year {
@@ -616,7 +617,7 @@ p { margin: 1rem 0; max-width: 68ch; }
   margin-bottom: 1.4em;
 }
 
-.project h1.project__title { margin-bottom: 0.2em; font-size: calc(min(13cqi, 5rem) * var(--k, 1)); }
+.project h1.project__title { margin-bottom: 0.2em; font-size: calc(min(11cqi, 4.2rem) * var(--k, 1) * var(--kt, 1)); overflow-wrap: normal; hyphens: manual; }
 
 .project__subtitle {
   font-family: var(--font-italic);

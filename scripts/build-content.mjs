@@ -72,8 +72,11 @@ function parseProjectTxt(text) {
 }
 
 function parseImageTxt(text) {
-  const parts = text.replace(/\r\n/g, "\n").trim().split("\n");
-  return { title: (parts[0] || "").trim(), desc: parts.slice(1).join(" ").trim() };
+  // A line that is only a URL makes the slide a link out (e.g. a video on YouTube) instead of opening the lightbox.
+  const all = text.replace(/\r\n/g, "\n").trim().split("\n").map((l) => l.trim());
+  const href = all.find((l) => /^https?:\/\/\S+$/.test(l));
+  const parts = all.filter((l) => l !== href);
+  return { title: parts[0] || "", desc: parts.slice(1).join(" "), ...(href ? { href } : {}) };
 }
 
 async function processImage(src, slug, n) {
@@ -180,9 +183,9 @@ async function main() {
       let file, type;
       if (group.video) { file = await processVideo(group.video, group.image, slug, n); type = "video"; }
       else { file = await processImage(group.image, slug, n); type = "image"; }
-      let title = `Plate ${String(n).padStart(2, "0")}`, desc = "";
-      try { ({ title, desc } = parseImageTxt(await fs.readFile(path.join(folder, `${stem}.txt`), "utf-8"))); } catch {}
-      images.push({ file, type, title, desc });
+      let title = `Plate ${String(n).padStart(2, "0")}`, desc = "", href;
+      try { ({ title, desc, href } = parseImageTxt(await fs.readFile(path.join(folder, `${stem}.txt`), "utf-8"))); } catch {}
+      images.push({ file, type, title, desc, ...(href ? { href } : {}) });
     }
 
     const [square, backdrop] = assignColors(slug, assignments);
