@@ -183,6 +183,12 @@ async function main() {
     const [square, backdrop] = assignColors(slug, assignments);
     const collaborators = (meta.collaborators || "").split(",").map((c) => c.trim()).filter(Boolean);
     const cover = parseInt(meta.cover || "1", 10) || 1;
+    // Spanish text, if any: project.es.txt, same format (Title, Subtitle, body). The Spanish site falls back to English.
+    let es;
+    try {
+      const t = parseProjectTxt(await fs.readFile(path.join(folder, "project.es.txt"), "utf-8"));
+      es = { title: t.meta.title || meta.title || slug, subtitle: t.meta.subtitle || "", body: t.body };
+    } catch {}
 
     projects.push({
       slug,
@@ -194,6 +200,7 @@ async function main() {
       link: meta.link || "",
       square, backdrop, ink: readableInk(square), inkBackdrop: readableInk(backdrop),
       collaborators, body, images,
+      ...(es ? { es } : {}),
     });
     console.log(`  built ${slug} (${images.length} media)`);
   }

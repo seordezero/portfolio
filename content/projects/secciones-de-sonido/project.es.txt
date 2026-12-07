@@ -1,0 +1,6 @@
+Title: Secciones de Sonido
+Subtitle: un experimento en tres tiempos
+
+Pieza audiovisual de exposición que usa Suno AI, la separación de pistas de Demucs y Grasshopper/Rhino para analizar y visualizar computacionalmente tres composiciones musicales.
+
+El proceso lee las pistas en MP3, extrae la forma de onda y la altura tonal con el algoritmo pYIN de librosa mediante un script propio en Python, y con ellas deforma mallas 3D sincronizadas con un deslizador de tiempo.

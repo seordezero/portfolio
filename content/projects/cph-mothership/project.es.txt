@@ -1,0 +1,11 @@
+Title: CPH Mothership
+Subtitle: X-Urban Studio, IAAC
+
+Este proyecto es una crítica y una invitación a repensar cómo puede concebirse una futura expansión urbana como «Lynetteholm», la isla de Copenhague. Rem Koolhaas acuñó en 1995 el término BIGNESS para describir una escala en la que el proyecto excede a la propia arquitectura entendida como la concepción de un solo edificio.
+
+A partir de esta idea, buscamos radicalizar la separación entre la envolvente y los órganos del proyecto, proponiendo un sistema multiescalar que actúa como un sistema de sistemas, una especie de «nave nodriza», que difumina los límites entre lo individual y lo colectivo.
+
+Sus módulos provienen de tres proyectos experimentales de referencia que cuestionan la tipología vertical del rascacielos. Así, esta contrapropuesta a Lynetteholm no pretende ofrecer una alternativa mejor ni describir un escenario futuro distópico. Se sitúa entre esos dos polos y se centra en crear un nuevo terreno fértil para el diseño de las ciudades futuras a través de la radicalización de la tipología.
+
+# Método
+Para las conexiones entre módulos usamos el plugin Monoceros para Grasshopper, de Sub.Digital. Así podíamos definir las conexiones que queríamos entre edificios y probar distintas combinaciones.

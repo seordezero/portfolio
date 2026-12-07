@@ -1,0 +1,4 @@
+Title: Máster en Arquitectura Avanzada
+Subtitle: IAAC, Barcelona
+
+Estos proyectos forman parte del proceso y los resultados de los distintos cursos y talleres que hice durante mi paso por el IAAC, donde estudié y exploré técnicas y metodologías «avanzadas» para la arquitectura: impresión 3D, CNC, corte láser, diseño algorítmico y nuevas formas de pensar las estructuras.

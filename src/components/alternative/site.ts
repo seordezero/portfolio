@@ -97,6 +97,9 @@ const owned = [own("la-bienvenida", 1)];
 export const allProjects: Project[] = [...projects.filter((p) => !owned.some((o) => o.slug === p.slug)), ...extras, ...owned, ...toolProjects];
 export const imageBase = (p: Project) => (p as Extra).base ?? `/images/${p.slug}/full/`;
 
+// A project in the page's language: content projects carry their Spanish text in `es` (from project.es.txt).
+export const loc = <P extends Project>(p: P, lang: Lang): P => (lang === "es" && p.es ? { ...p, ...p.es } : p);
+
 const bySlug = (slugs: string[]) =>
   slugs.map((s) => allProjects.find((p) => p.slug === s)!).filter(Boolean);
 

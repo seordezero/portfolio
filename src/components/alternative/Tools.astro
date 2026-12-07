@@ -1,7 +1,7 @@
 ---
 // Tools: the square opens onto one card per tool, its logo as the thumbnail; each opens its presentation.
 import Classic from "./Classic.astro";
-import { t as text, routes, work, type Lang } from "./site";
+import { t as text, routes, work, loc, type Lang } from "./site";
 import { cover } from "./cover";
 
 interface Props { lang: Lang }
@@ -20,8 +20,8 @@ const r = routes(lang);
           <a class="card" href={r.project(p.slug)}>
             <span class="card__img"><img src={cover(p)} alt="" loading="lazy" /><span class="card__cap">
             <span class="card__n">T {String(i + 1).padStart(2, "0")}</span>
-            <span class="card__t">{p.title}</span>
-            <span class="card__s">{p.subtitle}</span>
+            <span class="card__t">{loc(p, lang).title}</span>
+            <span class="card__s">{loc(p, lang).subtitle}</span>
           </span></span></a>
         </li>
       ))}

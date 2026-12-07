@@ -2,11 +2,14 @@
 // A project as on the original site: text in one square, its images in the gallery square beside it.
 import Classic from "./Classic.astro";
 import Gallery from "../Gallery.astro";
-import { t as text, routes, work, extras, type Lang, type Tab } from "./site";
+import { t as text, routes, work, extras, loc, type Lang, type Tab } from "./site";
 import type { Project } from "../../data/projects";
 
 interface Props { lang: Lang; project: Project }
-const { lang, project: p } = Astro.props;
+const { lang, project } = Astro.props;
+const p = loc(project, lang);
+// The build names untitled images "Plate NN": in Spanish they are láminas.
+const images = lang === "es" ? p.images.map((im) => ({ ...im, title: im.title.replace(/^Plate (\d+)$/, "Lámina $1") })) : p.images;
 const t = text(lang);
 const r = routes(lang);
 const tab: Tab = work.research.some((x) => x.slug === p.slug) ? "research" : work.furniture.some((x) => x.slug === p.slug) ? "furniture" : work.tools.some((x) => x.slug === p.slug) ? "tools" : "arch";
@@ -41,5 +44,5 @@ const linkLabel = p.link.replace(/^https?:\/\//, "").replace(/\/$/, "");
       </div>
     )}
   </article>
-  <Gallery slot="gallery" slug={p.slug} images={p.images} alt={p.title} base={(p as { base?: string }).base} />
+  <Gallery slot="gallery" slug={p.slug} images={images} alt={p.title} base={(p as { base?: string }).base} />
 </Classic>

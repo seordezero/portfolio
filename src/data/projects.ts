@@ -29,6 +29,7 @@ export interface Project {
   collaborators: string[];
   body: BodyBlock[];
   images: ProjectImage[];
+  es?: { title: string; subtitle: string; body: BodyBlock[] };
 }
 
 export const projects: Project[] = content.projects as Project[];

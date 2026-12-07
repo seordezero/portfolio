@@ -1,7 +1,7 @@
 ---
 // Research: the square opens onto the studies, side by side, all in view.
 import Classic from "./Classic.astro";
-import { t as text, routes, work, feralImages, type Lang } from "./site";
+import { t as text, routes, work, loc, feralImages, type Lang } from "./site";
 import { cover } from "./cover";
 
 interface Props { lang: Lang }
@@ -9,7 +9,7 @@ const { lang } = Astro.props;
 const t = text(lang);
 const r = routes(lang);
 const rows = [
-  ...work.research.map((p) => ({ href: r.project(p.slug), title: p.title, sub: `${p.subtitle}, ${p.year}`, img: cover(p) })),
+  ...work.research.map((p) => ({ href: r.project(p.slug), title: loc(p, lang).title, sub: `${loc(p, lang).subtitle}, ${p.year}`, img: cover(p) })),
   { href: r.feral, title: t.feral.title, sub: t.feral.note, img: feralImages[0] },
 ];
 ---
