@@ -216,4 +216,4 @@ export const t = (lang: Lang) => {
 };
 
 // Feral Taxonomy images, in reading order for its page.
-export const feralImages = [3, 1, 10, 4, 7, 2, 12, 5, 9, 6, 11, 8].map((n) => `/alternative/feral/${String(n).padStart(2, "0")}.jpg`);
+export const feralImages = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `/alternative/feral/${String(n).padStart(2, "0")}.jpg`);
