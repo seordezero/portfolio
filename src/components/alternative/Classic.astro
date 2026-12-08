@@ -167,7 +167,7 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
   /* Seven menu entries instead of three: let them wrap before they reach the name. */
   .corners__nav { flex-wrap: wrap; gap: 6px 20px; max-width: calc(100% - 260px); }
   /* The name reads as one more menu entry: same type, same line, same margins. */
-  .corners__name { font-size: 0.8rem; letter-spacing: 0.04em; line-height: inherit; }
+  .corners .corners__name { font-size: 0.8rem; letter-spacing: 0.04em; line-height: inherit; }
   /* Bottom corners: palette (left) and language (right). */
   .corners__pal, .corners__lang {
     position: absolute; bottom: 20px; display: flex; gap: 14px; pointer-events: auto;
@@ -198,7 +198,7 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
   @media (max-width: 640px) {
     .corners__nav { left: 12px; right: 12px; transform: none; max-width: none; justify-content: center; }
     .corners .site-nav { font-size: 0.8rem; gap: 6px 14px; }
-    .corners__name { font-size: 0.8rem; bottom: 12px; }
+    .corners .corners__name { font-size: 0.8rem; bottom: 12px; }
     .corners__pal, .corners__lang { bottom: 12px; font-size: 0.7rem; }
     .corners__pal { left: 12px; }
     .corners__lang { right: 12px; }
