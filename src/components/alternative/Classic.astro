@@ -60,17 +60,24 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
   </Fragment>
   <slot />
   <script is:inline>
-    // Card grids: one fixed 4 x 2 grid in every tab and on every screen, in pixels. The screen never resizes it: a
-    // smaller panel crops it, a larger one centres it. The tab text takes the first two cells; the cards follow in
-    // order and more rows scroll inside the panel.
+    // Card grids: a fixed view in every tab. Computer: 4 x 2 (the tab text takes the first two cells). Phone: 1 x 2
+    // (the text card, then one image). The panel is exactly that view tall; further rows scroll in and the scroll
+    // locks on a row, so the view is always whole.
     (() => {
+      const phone = matchMedia("(max-width: 640px)");
       const lay = (ul) => {
-        // Fixed size: the grid as it sits on a 1500 x 850 screen.
-        const C = 4, s = 268, g = 16;
+        ul.style.maxHeight = "";
+        const W = ul.clientWidth, H = ul.clientHeight;
+        if (!W || !H) return;
+        const C = phone.matches ? 1 : 4, k = 0.06;
+        const s = Math.floor(Math.min(W / (C + (C + 1) * k), H / (2 + 3 * k)));
+        const g = Math.max(4, Math.round(s * k));
         ul.style.setProperty("--g", g + "px"); ul.style.setProperty("--s", s + "px"); ul.style.setProperty("--c", C);
+        ul.style.setProperty("--span", Math.min(2, C));
+        ul.style.maxHeight = 2 * s + 3 * g + "px";
         fitText(ul.querySelector(".cards__text"));
       };
-      // The text box never scrolls: its type is set once to fit the fixed cell, the same on every screen.
+      // The text box never scrolls: its type scales with the cell, and shrinks further if it still does not fit.
       const fitText = (box) => {
         if (!box) return;
         const ok = (k) => { box.style.setProperty("--tk", k); return box.scrollHeight <= box.clientHeight + 1; };
@@ -83,7 +90,7 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
       const all = () => document.querySelectorAll(".cards").forEach(lay);
       const ro = new ResizeObserver(all);
       document.querySelectorAll(".cards").forEach((ul) => ro.observe(ul));
-      document.addEventListener("change", all);
+      document.addEventListener("change", all); phone.addEventListener("change", all);
       if (document.fonts) { document.fonts.ready.then(all); document.fonts.addEventListener("loadingdone", all); }
       all();
     })();
@@ -96,17 +103,27 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
      taller than the menu, the name and the MAPEA mark. */
   :root {
     --clear: 96px; --side: var(--clear);
-    --S: min(92vw, calc(100dvh - 2 * var(--clear)), 1100px);
+    --S: min(calc(var(--vw, 100vw) * 0.92), calc(var(--vh, 100dvh) - 2 * var(--clear)), 1100px);
+  }
+  /* Computer: the page is one composition. It follows the window within a margin (at least 1100 x 650, between
+     1.45 and 2.2 wide); past that margin it does not deform: it keeps its size and the window crops it. */
+  @media (min-width: 901px) {
+    :root {
+      --vw: clamp(1100px, 100vw, max(1100px, 220dvh));
+      --vh: clamp(650px, 100dvh, max(650px, calc(max(100vw, 1100px) / 1.45)));
+    }
+    html, body { overflow: hidden; }
+    .frame, .corners { position: fixed; left: 50%; top: 50%; width: var(--vw); height: var(--vh); min-height: 0; transform: translate(-50%, -50%); }
   }
   .square--single { width: var(--S); }
-  .square--content, .square--gallery { width: min(42vw, calc(100dvh - 2 * var(--clear))); }
+  .square--content, .square--gallery { width: min(calc(var(--vw, 100vw) * 0.42), calc(var(--vh, 100dvh) - 2 * var(--clear))); }
 
   /* Tab pages: the square appears, then opens into the whole field between the bands,
      and its contents come in once it is open. Everything inside is sized to fit, never to scroll. */
   .square--single:has(.opened) {
     aspect-ratio: auto;
-    width: calc(100vw - 2 * var(--side));
-    height: calc(100dvh - 2 * var(--clear));
+    width: calc(var(--vw, 100vw) - 2 * var(--side));
+    height: calc(var(--vh, 100dvh) - 2 * var(--clear));
     animation: sq-open 0.9s cubic-bezier(0.7, 0, 0.2, 1) 0.35s both;
   }
   @keyframes sq-open { from { width: var(--S); height: var(--S); } }
@@ -125,7 +142,7 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
     aspect-ratio: auto; height: var(--S);
     animation: sq-close 0.9s cubic-bezier(0.7, 0, 0.2, 1) both;
   }
-  @keyframes sq-close { from { width: calc(100vw - 2 * var(--side)); height: calc(100dvh - 2 * var(--clear)); } }
+  @keyframes sq-close { from { width: calc(var(--vw, 100vw) - 2 * var(--side)); height: calc(var(--vh, 100dvh) - 2 * var(--clear)); } }
   html.from-open .square--single:not(:has(.opened)) .square__scroll { animation: sq-in 0.5s ease 0.8s both; }
   @media (prefers-reduced-motion: reduce) { html.from-open .square--single, html.from-open .square--single .square__scroll { animation: none; } }
   /* On narrow screens the CV is already the open rectangle (see CV.astro): nothing to close. */
@@ -133,12 +150,12 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
     html.from-open .square--single:has(.cv) { height: calc(100dvh - 2 * var(--clear)); animation: none; }
   }
 
-  /* One fixed 4 x 2 grid of squares (set by the script in Classic): a smaller panel crops it, never shrinks it. */
-  .cards { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--c, 3), var(--s, 0px)); grid-auto-rows: var(--s, 0px);
-    gap: var(--g, 1rem); padding: var(--g, 1rem); justify-content: safe center; align-content: safe center; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; list-style: none; margin: 0; }
-  .cards > li { min-width: 0; min-height: 0; }
-  /* The tab text: two cells side by side, its edge drawn. */
-  .cards > li.cards__text { grid-column: span 2; border: 1px solid currentColor; padding: calc(var(--g, 1rem) * 0.9); overflow: hidden;
+  /* The fixed view of squares (set by the script in Classic); the scroll locks on each row. */
+  .cards { flex: 1 1 0; scroll-snap-type: y mandatory; scroll-padding-top: var(--g, 1rem); min-height: 0; display: grid; grid-template-columns: repeat(var(--c, 3), var(--s, 0px)); grid-auto-rows: var(--s, 0px);
+    gap: var(--g, 1rem); padding: var(--g, 1rem); justify-content: center; align-content: start; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; list-style: none; margin: 0; }
+  .cards > li { min-width: 0; min-height: 0; scroll-snap-align: start; }
+  /* The tab text: two cells side by side (one on the phone), its edge drawn. */
+  .cards > li.cards__text { grid-column: span var(--span, 2); border: 1px solid currentColor; padding: calc(var(--g, 1rem) * 0.9); overflow: hidden;
     display: flex; flex-direction: column; justify-content: space-between; gap: 0.8em; font-size: calc(var(--s, 200px) * 0.075 * var(--tk, 1)); }
   .cards__text p { margin: 0; max-width: none; }
   .cards__lead { font-family: var(--font-italic); font-style: italic; font-size: 1.3em; line-height: 1.3; }
@@ -192,10 +209,13 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
     .opened { gap: 0.7rem; }
   }
   @media (max-width: 640px) {
-    .corners__nav { left: 12px; right: 12px; transform: none; max-width: none; justify-content: center; }
-    .corners .site-nav { font-size: 0.8rem; gap: 6px 14px; }
-    .corners .corners__name { font-size: 0.8rem; bottom: 12px; }
-    .corners__pal, .corners__lang { bottom: 12px; font-size: 0.7rem; }
+    /* Menu in two rows of three, both the full width; the name below, the same size. */
+    .corners__nav { left: 12px; right: 12px; transform: none; max-width: none; }
+    .corners .site-nav { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; font-size: 0.9rem; gap: 8px 10px; }
+    .corners .site-nav a:nth-child(3n + 2) { text-align: center; }
+    .corners .site-nav a:nth-child(3n) { text-align: right; }
+    .corners .corners__name { font-size: 0.9rem; bottom: 12px; }
+    .corners__pal, .corners__lang { bottom: 40px; font-size: 0.7rem; }
     .corners__pal { left: 12px; }
     .corners__lang { right: 12px; }
   }
