@@ -215,6 +215,8 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
     .corners .site-nav a:nth-child(3n + 2) { text-align: center; }
     .corners .site-nav a:nth-child(3n) { text-align: right; }
     .corners .corners__name { font-size: 0.9rem; bottom: 12px; }
+    /* The card grid scrolls under the finger natively: vertical only, and the page behind never moves. */
+    .cards { touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .corners__pal, .corners__lang { bottom: 40px; font-size: 0.7rem; }
     .corners__pal { left: 12px; }
     .corners__lang { right: 12px; }

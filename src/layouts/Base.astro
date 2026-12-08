@@ -574,11 +574,16 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
           { passive: false }
         );
 
-        let startY = null;
+        // Touch: a finger on the scroller itself gets the phone's own scrolling (momentum, and the card grid's
+        // row snap). Only a swipe outside it is passed on: a card grid moves one row, anything else follows the finger.
+        const cards = scroller.classList.contains("cards");
+        let startY = null, lastY = null;
         window.addEventListener(
           "touchstart",
           (e) => {
-            startY = inGallery(e.target) || lightboxOpen() ? null : e.touches[0].clientY;
+            const t = e.target;
+            const native = inGallery(t) || lightboxOpen() || (t && t.closest && scroller.contains(t));
+            startY = lastY = native ? null : e.touches[0].clientY;
           },
           { passive: true }
         );
@@ -587,11 +592,22 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
           (e) => {
             if (startY === null || lightboxOpen()) return;
             const y = e.touches[0].clientY;
-            scroller.scrollTop += startY - y;
-            startY = y;
+            if (!cards) scroller.scrollTop += lastY - y;
+            lastY = y;
             e.preventDefault();
           },
           { passive: false }
+        );
+        window.addEventListener(
+          "touchend",
+          () => {
+            if (startY !== null && cards && Math.abs(startY - lastY) > 30) {
+              const row = parseFloat(getComputedStyle(scroller).getPropertyValue("--s")) + parseFloat(getComputedStyle(scroller).getPropertyValue("--g"));
+              scroller.scrollBy({ top: Math.sign(startY - lastY) * row, behavior: "smooth" });
+            }
+            startY = lastY = null;
+          },
+          { passive: true }
         );
 
         // Middle-button (wheel click) autoscroll that works anywhere on the
