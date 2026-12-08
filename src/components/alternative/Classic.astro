@@ -60,18 +60,17 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
   </Fragment>
   <slot />
   <script is:inline>
-    // Card grids work like a feed with margins: the same fixed grid in every tab, whatever the number of cards. A margin
-    // all round (equal to the gap), square cells sized so two rows fill the height of a wide rectangle (three columns
-    // across a tall one), as many columns as fit, centred. The tab text takes the first two cells; the cards follow in
-    // order and more rows scroll inside the panel.
+    // Card grids: the same fixed 4 x 2 grid in every tab and on every screen. A margin all round (equal to the gap),
+    // square cells, centred. The tab text takes the first two cells; the cards follow in order and more rows scroll
+    // inside the panel.
     (() => {
       const lay = (ul) => {
         const W = ul.clientWidth, H = ul.clientHeight;
         if (!W || !H) return;
-        const g = Math.max(16, Math.round(Math.min(W, H) * 0.03));
-        let C, s;
-        if (W >= H) { s = Math.floor((H - 3 * g) / 2); C = Math.max(2, Math.floor((W - g) / (s + g))); }
-        else { C = 3; s = Math.floor((W - 4 * g) / 3); }
+        // Always 4 x 2 in view, whatever the screen: cell and gap scale together, more rows scroll inside.
+        const C = 4, k = 0.06;
+        const s = Math.floor(Math.min(W / (C + (C + 1) * k), H / (2 + 3 * k)));
+        const g = Math.max(4, Math.round(s * k));
         ul.style.setProperty("--g", g + "px"); ul.style.setProperty("--s", s + "px"); ul.style.setProperty("--c", C);
         fitText(ul.querySelector(".cards__text"));
       };
@@ -124,9 +123,21 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
   html.from-open .square--single:has(.opened) { animation: none; }
   html.from-open .opened { animation: sq-fade 0.6s ease both; }
   @keyframes sq-fade { from { opacity: 0; } }
+  /* The way back: from an open page to a square one (home, CV, contact) the rectangle closes into the square,
+     then its contents come in. */
+  html.from-open .square--single:not(:has(.opened)) {
+    aspect-ratio: auto; height: var(--S);
+    animation: sq-close 0.9s cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+  @keyframes sq-close { from { width: calc(100vw - 2 * var(--side)); height: calc(100dvh - 2 * var(--clear)); } }
+  html.from-open .square--single:not(:has(.opened)) .square__scroll { animation: sq-in 0.5s ease 0.8s both; }
+  @media (prefers-reduced-motion: reduce) { html.from-open .square--single, html.from-open .square--single .square__scroll { animation: none; } }
+  /* On narrow screens the CV is already the open rectangle (see CV.astro): nothing to close. */
+  @media (max-width: 900px) {
+    html.from-open .square--single:has(.cv) { height: calc(100dvh - 2 * var(--clear)); animation: none; }
+  }
 
-  /* Each cell is the largest square that fits this many cards (set by the script in Classic): one even gap across and
-     down, the grid centred in its rectangle. */
+  /* Always a 4 x 2 grid of squares (set by the script in Classic): one even gap across and down, centred in its rectangle. */
   .cards { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--c, 3), var(--s, 0px)); grid-auto-rows: var(--s, 0px);
     gap: var(--g, 1rem); padding: var(--g, 1rem); justify-content: center; align-content: start; overflow-y: auto; scrollbar-width: none; list-style: none; margin: 0; }
   .cards > li { min-width: 0; min-height: 0; }
@@ -155,6 +166,8 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
 
   /* Seven menu entries instead of three: let them wrap before they reach the name. */
   .corners__nav { flex-wrap: wrap; gap: 6px 20px; max-width: calc(100% - 260px); }
+  /* The name reads as one more menu entry: same type, same line, same margins. */
+  .corners__name { font-size: 0.8rem; letter-spacing: 0.04em; line-height: inherit; }
   /* Bottom corners: palette (left) and language (right). */
   .corners__pal, .corners__lang {
     position: absolute; bottom: 20px; display: flex; gap: 14px; pointer-events: auto;
@@ -185,6 +198,7 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
   @media (max-width: 640px) {
     .corners__nav { left: 12px; right: 12px; transform: none; max-width: none; justify-content: center; }
     .corners .site-nav { font-size: 0.8rem; gap: 6px 14px; }
+    .corners__name { font-size: 0.8rem; bottom: 12px; }
     .corners__pal, .corners__lang { bottom: 12px; font-size: 0.7rem; }
     .corners__pal { left: 12px; }
     .corners__lang { right: 12px; }
