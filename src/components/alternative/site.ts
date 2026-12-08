@@ -61,7 +61,7 @@ export const extras: Extra[] = [
     title: "Prog", subtitle: "estantería escalonada, faBle", year: 2020, category: "Design",
     body: [{ type: "p", text: "Estantería escalonada de faBle, de tableros cortados en CNC y armados por encastre." }],
   }),
-  extra("fable-consola", 6, {
+  extra("fable-consola", 5, {
     title: "Consola", subtitle: "escritorio con repisa elevada, faBle", year: 2020, category: "Design",
     body: [{ type: "p", text: "Escritorio con una repisa elevada para la pantalla. Se arma por encastre." }],
   }),
