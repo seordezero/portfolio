@@ -550,10 +550,12 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
       function initScroll() {
         // The index page handles its own section/scroll logic.
         if (document.querySelector(".index")) return;
-        const scroller = document.querySelector(
+        const outer = document.querySelector(
           ".square--single .square__scroll, .square--content .square__scroll"
         );
-        if (!scroller) return;
+        if (!outer) return;
+        // A card grid scrolls inside its own panel; the outer square is then fixed.
+        const scroller = outer.querySelector(".cards") || outer;
 
         const inGallery = (t) => t && t.closest && t.closest(".carousel__track");
         const lightbox = document.getElementById("lightbox");
