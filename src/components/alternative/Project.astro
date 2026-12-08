@@ -15,7 +15,7 @@ const r = routes(lang);
 const tab: Tab = work.research.some((x) => x.slug === p.slug) ? "research" : work.furniture.some((x) => x.slug === p.slug) ? "furniture" : work.tools.some((x) => x.slug === p.slug) ? "tools" : "arch";
 const extra = extras.find((x) => x.slug === p.slug);
 // Projects only in /alternative have no colours of their own: give each a pair from the palette.
-const extraColor: Record<string, number> = { "playa-del-sol": 7, "remodelacion-varea": 8, "goya-58": 3, "consola-goz": 6, mapea: 4, "visor-goya": 4, telar: 4 };
+const extraColor: Record<string, number> = { "playa-del-sol": 7, "remodelacion-varea": 8, "goya-58": 3, "credenza-goz": 6, mapea: 4, "visor-goya": 4, telar: 4 };
 const linkLabel = p.link.replace(/^https?:\/\//, "").replace(/\/$/, "");
 ---
 

@@ -61,7 +61,7 @@ export const extras: Extra[] = [
     title: "Prog", subtitle: "estantería escalonada, faBle", year: 2020, category: "Design",
     body: [{ type: "p", text: "Estantería escalonada de faBle, de tableros cortados en CNC y armados por encastre." }],
   }),
-  extra("fable-consola", 5, {
+  extra("fable-consola", 6, {
     title: "Consola", subtitle: "escritorio con repisa elevada, faBle", year: 2020, category: "Design",
     body: [{ type: "p", text: "Escritorio con una repisa elevada para la pantalla. Se arma por encastre." }],
   }),
@@ -69,8 +69,8 @@ export const extras: Extra[] = [
     title: "Escuadra", subtitle: "soporte elevador para laptop, faBle", year: 2020, category: "Design",
     body: [{ type: "p", text: "Soporte elevador para laptop pensado para la flexibilidad de uso, la ergonomía y la portabilidad. Una ligera inclinación sube la pantalla a una altura que mejora la postura. Sus piezas se encastran de tres maneras, también para sostener libros o tabletas." }],
   }),
-  extra("consola-goz", 5, {
-    title: "Consola GOZ", subtitle: "credenza de madera", year: 2026, category: "Design",
+  extra("credenza-goz", 5, {
+    title: "Credenza GOZ", subtitle: "mueble de madera", year: 2026, category: "Design",
     body: [{ type: "p", text: "Credenza de madera diseñada para mi padre: fotos de estudio y planos de fabricación." }],
   }),
 ];
@@ -129,7 +129,7 @@ export const work = {
   research: bySlug(["secciones-de-sonido", "algoritmia", "cph-mothership"]),
   builtArch: bySlug(Object.keys(built).filter((s) => built[s])),
   unbuiltArch: bySlug(Object.keys(built).filter((s) => !built[s])),
-  furniture: bySlug(["foldable-breakfast-table", "consola-goz", "fable-encastre", "fable-prog", "fable-consola", "fable-escuadra"]),
+  furniture: bySlug(["foldable-breakfast-table", "credenza-goz", "fable-encastre", "fable-prog", "fable-consola", "fable-escuadra"]),
   tools: toolProjects,
 };
 
