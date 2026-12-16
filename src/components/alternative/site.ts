@@ -30,7 +30,7 @@ const built: Record<string, boolean> = {
   "goya-58": false,
   "nuevo-amanecer": false,
   "areas-comunes-junin": false,
-  "ampliacion-jochamowitz": false,
+  "ampliacion-jochamowitz": true,
 };
 
 // Projects that live only in /alternative: images in public/alternative/projects/<slug>/.
@@ -82,26 +82,33 @@ export const extras: Extra[] = [
     ],
   }),
   extra("fable-encastre", 3, {
-    title: "Encastre", subtitle: "escritorio, faBle", year: 2020, category: "Design",
+    title: "Encastre", subtitle: "escritorio, faBle", year: 2020, category: "Design", collaborators: ["Moisés Lázaro"],
     body: [{ type: "p", text: "Escritorio de faBle: tableros de madera cortados en CNC que se arman por encastre." }],
   }),
   extra("fable-prog", 4, {
-    title: "Prog", subtitle: "estantería escalonada, faBle", year: 2020, category: "Design",
+    title: "Prog", subtitle: "estantería escalonada, faBle", year: 2020, category: "Design", collaborators: ["Moisés Lázaro"],
     body: [{ type: "p", text: "Estantería escalonada de faBle, de tableros cortados en CNC y armados por encastre." }],
   }),
   extra("fable-consola", 6, {
-    title: "Consola", subtitle: "escritorio con repisa elevada, faBle", year: 2020, category: "Design",
+    title: "Consola", subtitle: "escritorio con repisa elevada, faBle", year: 2020, category: "Design", collaborators: ["Moisés Lázaro"],
     body: [{ type: "p", text: "Escritorio con una repisa elevada para la pantalla. Se arma por encastre." }],
   }),
   extra("fable-escuadra", 5, {
-    title: "Escuadra", subtitle: "soporte elevador para laptop, faBle", year: 2020, category: "Design",
+    title: "Escuadra", subtitle: "soporte elevador para laptop, faBle", year: 2020, category: "Design", collaborators: ["Moisés Lázaro"],
     body: [{ type: "p", text: "Soporte elevador para laptop pensado para la flexibilidad de uso, la ergonomía y la portabilidad. Una ligera inclinación sube la pantalla a una altura que mejora la postura. Sus piezas se encastran de tres maneras, también para sostener libros o tabletas." }],
   }),
-  extra("ecologias-de-la-madera", 8, {
+  extra("ecologias-de-la-madera", 15, {
     title: "Ecologías de la madera", subtitle: "cartografía para un libro del BID, Uruguay", year: 2024, category: "Research",
     body: [
       { type: "p", text: "Mapas y diagramas para «Ecologías de la madera», un libro del BID sobre la construcción en madera en Uruguay, hecho por encargo de Mariano Gómez Luque." },
       { type: "p", text: "Del mundo al país: bosque nativo e incendios en Sudamérica, bosque plantado en Uruguay y las cadenas de la madera —celulosa, aserrío, industria y leña— trazadas desde el monte hasta la planta. Datos en QGIS, dibujo en Rhino, Grasshopper e Illustrator, y diagramas del ciclo de la madera y de sus actores." },
+    ],
+  }),
+  extra("paradigmas-y-parametros", 5, {
+    title: "Paradigmas y parámetros", subtitle: "el método de diseño frente a la inteligencia artificial, PUCP", year: 2020, category: "Research",
+    body: [
+      { type: "p", text: "Investigación para el Taller de Investigación de la FAU PUCP: cómo la inteligencia artificial, entre 2016 y 2019, pone en cuestión el método de diseño arquitectónico." },
+      { type: "p", text: "Parte de seis proyectos —MaRS Office, Comata, Deep Learning Architect, ArchiGAN, Digital Grotesque II y Formal Maps— y de seis puntos críticos del método: linealidad, compresión, autoría, comunicación, estética y conocimiento. Cierra con unas constelaciones de los componentes de la arquitectura y una entrevista al artista Luis Enrique Zela Kourt." },
     ],
   }),
   { ...extra("domingo-blues", 6, {
@@ -123,6 +130,13 @@ export const extras: Extra[] = [
     body: [
       { type: "p", text: "Mesa de noche de 55 × 40 × 77 cm en triplay de 18 mm cortado en CNC: veintidós piezas que se arman por encastre, sin tornillos." },
       { type: "p", text: "Un cuerpo de laterales, fondo, base y tapa, dos cajones con sus correderas de madera y una repisa alta. La axonometría explotada muestra cada pieza en el orden en que se monta." },
+    ],
+  }),
+  extra("mesa-l-danelle", 8, {
+    title: "Mesa para un taller de cerámica", subtitle: "para Danelle", year: 2020, category: "Design",
+    body: [
+      { type: "p", text: "Mesa de trabajo para un taller de cerámica, en cachimbo rosa, madera peruana, con acabado mate de aceite Rubio Monocoat. Cada tramo mide 2,40 × 0,625 m y se arma en L contra dos muros." },
+      { type: "p", text: "Tres pórticos de patas dobles, atados abajo por largueros, sostienen un tablero de cinco listones; todo se une con tornillos Spax. Diseño, planos, presupuesto y fabricación." },
     ],
   }),
   extra("credenza-goz", 5, {
@@ -189,9 +203,11 @@ const enText: Record<string, EnText> = {
   "fable-consola": {"subtitle": "desk with a raised shelf, faBle", "body": [{"type": "p", "text": "A desk with a raised shelf for the screen. It slots together."}]},
   "fable-escuadra": {"subtitle": "laptop stand, faBle", "body": [{"type": "p", "text": "A laptop stand designed for flexible use, ergonomics and portability. A slight tilt lifts the screen to a height that improves posture. Its pieces slot together in three ways, also to hold books or tablets."}]},
   "ecologias-de-la-madera": {"subtitle": "maps for an IDB book, Uruguay", "body": [{"type": "p", "text": "Maps and diagrams for «Ecologías de la madera», an IDB book on timber construction in Uruguay, commissioned by Mariano Gómez Luque."}, {"type": "p", "text": "From the world to the country: native forest and fires in South America, planted forest in Uruguay and the timber chains (pulp, sawmilling, industry and firewood) traced from the forest to the plant. Data in QGIS, drawing in Rhino, Grasshopper and Illustrator, and diagrams of the timber cycle and its actors."}]},
+  "paradigmas-y-parametros": {"subtitle": "design method in the face of artificial intelligence, PUCP", "body": [{"type": "p", "text": "Research for the FAU PUCP Research Studio: how artificial intelligence, between 2016 and 2019, calls the architectural design method into question."}, {"type": "p", "text": "It starts from six projects (MaRS Office, Comata, Deep Learning Architect, ArchiGAN, Digital Grotesque II and Formal Maps) and six critical points of the method: linearity, compression, authorship, communication, aesthetics and knowledge. It closes with constellations of the components of architecture and an interview with the artist Luis Enrique Zela Kourt."}]},
   "domingo-blues": {"subtitle": "", "body": [{"type": "p", "text": "A collective magazine about Sunday blues, written by friends from Spain, Latin America, the United States, Germany and China, each in their own language. I laid out issues 0 and 1 and their digital edition."}, {"type": "p", "text": "In issue 1 I write «El domingo del arquitecto» (The architect's Sunday): the profession on its day off, and the question of whether space has to be built."}]},
   "mueble-tv-rubio": {"title": "TV Unit", "subtitle": "for Toña Rubio and Héctor Maggi", "body": [{"type": "p", "text": "A custom TV unit. It is set out from the middle of the screen, at the eye level of someone sitting down."}, {"type": "p", "text": "The drawers hide remotes and devices, the shelves hold objects of symbolic value, and a long base runs along the wall for large-format books, plants, lamps or speakers."}]},
   "mesa-noche-escandon": {"title": "Nightstand", "subtitle": "for Valeria Escandón", "body": [{"type": "p", "text": "A 55 × 40 × 77 cm nightstand in CNC-cut 18 mm plywood: twenty-two pieces that slot together, no screws."}, {"type": "p", "text": "A carcass of sides, back, base and top, two drawers on wooden runners and a raised shelf. The exploded axonometric shows every piece in the order it goes together."}]},
+  "mesa-l-danelle": {"title": "Table for a Ceramics Studio", "subtitle": "for Danelle", "body": [{"type": "p", "text": "A work table for a ceramics studio, in pink cachimbo, a Peruvian hardwood, with a matte Rubio Monocoat oil finish. Each run is 2.40 × 0.625 m and they set out in an L against two walls."}, {"type": "p", "text": "Three frames of doubled legs, tied low by long stretchers, carry a top of five boards; everything is joined with Spax screws. Design, drawings, budget and fabrication."}]},
   "credenza-goz": {"subtitle": "wooden sideboard", "body": [{"type": "p", "text": "A wooden credenza designed for my father: studio photographs and fabrication drawings."}]},
   "mapea": {"subtitle": "plot-by-plot urban analysis", "body": [{"type": "p", "text": "A real estate investment tool with an urbanist's eye: it gives every plot in a district the same twelve values, from what the zoning says to the city around it."}, {"type": "p", "text": "One codebase for Barranco, in Lima, and Carabanchel, in Madrid, with four urban indices from 0 to 100 that mean the same in both. It includes a browser, a comparator, a massing study and an extension that pins listings for sale on the map."}]},
   "visor-goya": {"title": "Goya Viewer", "subtitle": "3D interior with its budget", "body": [{"type": "p", "text": "A web viewer for an interior and its furniture budget. The Rhino model is exported as it is and every item on the shopping sheet is a 3D object: you walk through the flat, step into each room and swap, hide or compare options while the total updates."}, {"type": "p", "text": "Made for the Goya 58 renovation: 49 items in six rooms, with doors, lamps and blinds that open and switch on. The client logs in with a password and their choices are saved on their device."}]},
@@ -204,15 +220,16 @@ const enText: Record<string, EnText> = {
 export const loc = <P extends Project>(p: P, lang: Lang): P =>
   lang === "es" ? (p.es ? { ...p, ...p.es } : p) : enText[p.slug] ? { ...p, ...enText[p.slug] } : p;
 
+// Every list runs newest first; projects of the same year keep the order written here.
 const bySlug = (slugs: string[]) =>
-  slugs.map((s) => allProjects.find((p) => p.slug === s)!).filter(Boolean);
+  slugs.map((s) => allProjects.find((p) => p.slug === s)!).filter(Boolean).sort((a, b) => b.year - a.year);
 
 export const work = {
-  research: bySlug(["secciones-de-sonido", "algoritmia", "cph-mothership", "ecologias-de-la-madera", "domingo-blues"]),
+  research: bySlug(["secciones-de-sonido", "algoritmia", "cph-mothership", "ecologias-de-la-madera", "domingo-blues", "paradigmas-y-parametros"]),
   builtArch: bySlug(Object.keys(built).filter((s) => built[s])),
   unbuiltArch: bySlug(Object.keys(built).filter((s) => !built[s])),
-  furniture: bySlug(["foldable-breakfast-table", "credenza-goz", "mueble-tv-rubio", "mesa-noche-escandon", "fable-encastre", "fable-prog", "fable-consola", "fable-escuadra"]),
-  tools: toolProjects,
+  furniture: bySlug(["foldable-breakfast-table", "credenza-goz", "mueble-tv-rubio", "mesa-noche-escandon", "mesa-l-danelle", "fable-encastre", "fable-prog", "fable-consola", "fable-escuadra"]),
+  tools: [...toolProjects].sort((a, b) => b.year - a.year),
 };
 
 export const t = (lang: Lang) => {

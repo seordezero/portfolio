@@ -2,7 +2,7 @@ Year: 2020
 Category: Design
 Title: faBle
 Subtitle: self-assembling CNC furniture
-Collaborators: Moisés Lázaro Gonzáles
+Collaborators: Moisés Lázaro
 Link: https://www.difable.xyz/
 
 faBle started during the pandemic to offer a solution to the increasing demand for furniture that could easily adapt regular house spaces into remote working stations.

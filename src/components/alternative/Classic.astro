@@ -15,7 +15,6 @@ const r = routes(lang);
 const c = pageColors(colorIndex);
 const nav = tabs.map((k) => ({ href: r.tab(k), label: t.nav[k], current: current === k }));
 const langs = lang === "es" ? [["ES", null], ["EN", otherHref]] : [["ES", otherHref], ["EN", null]];
-const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "Pastel", "Monochrome"];
 ---
 
 <Base
@@ -24,38 +23,9 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
   staticFit={fit} layout={split ? "split" : "square"} back={back} nav={nav} home={r.home} lang={lang}
 >
   <Fragment slot="corners">
-    <div class="corners__pal" role="group" aria-label={lang === "es" ? "Paleta" : "Palette"}>
-      {palettes.map((name, i) => <button type="button" data-pal={i + 1} title={name} aria-label={name}>{i + 1}</button>)}
-    </div>
     <div class="corners__lang">
       {langs.map(([l, href]) => href ? <a href={href} lang={l.toLowerCase()}>{l}</a> : <span aria-current="true">{l}</span>)}
     </div>
-    <script is:inline>
-      // Site palette, kept per device: 1 = the site's own colours, 2 = muted architecture tones, 3 = monochrome
-      // (colour only in the images). Runs before the backdrop canvas reads --backdrop, so nothing flashes.
-      (() => {
-        const pal = localStorage.getItem("alt-palette") || "1";
-        const tones = { // every colour of src/data/colors.ts -> its muted counterpart
-          "#111110": "#3b3a38", "#3d1e8a": "#7e828c", "#ff4d8d": "#d7b8ae", "#f4f1ea": "#e6e1d6", "#37e1ae": "#778c83", "#e2231a": "#a8705a", "#f4bf11": "#d8bb77", "#2a08e7": "#8e9aa6", "#03771a": "#8a9384", "#c6ff0a": "#c6b695", "#ff7700": "#b98b73",
-        };
-        const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
-        const ink = (h) => { const L = lum(h); return 1.05 / (L + 0.05) >= (L + 0.05) / (lum("#111110") + 0.05) ? "#ffffff" : "#111110"; };
-        const b = document.body, st = b.style, get = (v) => st.getPropertyValue(v).trim().toLowerCase();
-        if (pal !== "1") {
-          const sq = pal === "3" ? "#ffffff" : tones[get("--paper")] || get("--paper");
-          const bd = pal === "3" ? "#ecebe8" : tones[get("--backdrop")] || get("--backdrop");
-          st.setProperty("--paper", sq); st.setProperty("--backdrop", bd);
-          st.setProperty("--ink", ink(sq)); st.setProperty("--ink-corner", ink(bd));
-          b.classList.toggle("ink-light", ink(sq) === "#ffffff"); b.classList.toggle("ink-dark", ink(sq) !== "#ffffff");
-          document.documentElement.dataset.backdrop = bd;
-          document.documentElement.dataset.palette = pal;
-        }
-        document.querySelectorAll(".corners__pal button").forEach((btn) => {
-          btn.setAttribute("aria-pressed", String(btn.dataset.pal === pal));
-          btn.onclick = () => { localStorage.setItem("alt-palette", btn.dataset.pal); location.reload(); };
-        });
-      })();
-    </script>
   </Fragment>
   <slot />
   <script is:inline>
@@ -165,17 +135,15 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
   .corners__nav { flex-wrap: wrap; gap: 6px 20px; max-width: calc(100% - 260px); }
   /* The name reads as one more menu entry: same type, same line, same margins. */
   .corners .corners__name { font-size: 0.8rem; letter-spacing: 0.04em; line-height: inherit; }
-  /* Bottom corners: palette (left) and language (right). */
-  .corners__pal, .corners__lang {
+  /* Bottom corner: language (right). */
+  .corners__lang {
     position: absolute; bottom: 20px; display: flex; gap: 2px; pointer-events: auto;
     font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-corner);
   }
-  .corners__pal { left: 20px; }
   .corners__lang { right: 20px; }
   /* 24 px targets (WCAG 2.5.8); the current one is underlined. */
-  .corners__pal button, .corners__lang a, .corners__lang span { all: unset; cursor: pointer; min-width: 24px; min-height: 24px; display: inline-grid; place-items: center; }
-  .corners__pal button[aria-pressed="true"], .corners__lang [aria-current] { text-decoration: underline; text-underline-offset: 3px; }
-  .corners__pal button:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+  .corners__lang a, .corners__lang span { all: unset; cursor: pointer; min-width: 24px; min-height: 24px; display: inline-grid; place-items: center; }
+  .corners__lang [aria-current] { text-decoration: underline; text-underline-offset: 3px; }
   /* MAPEA has its own place under Tools: no corner mark here. */
   .corners__mapea { display: none; }
   /* Titles break only between words, never inside one; the size leaves room for the longest word. */
@@ -202,8 +170,7 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
     .corners .corners__name { font-size: 0.9rem; bottom: 12px; }
     /* The card grid scrolls under the finger natively: vertical only, and the page behind never moves. */
     .cards { touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-    .corners__pal, .corners__lang { bottom: 40px; }
-    .corners__pal { left: 12px; }
+    .corners__lang { bottom: 40px; }
     .corners__lang { right: 12px; }
   }
 </style>

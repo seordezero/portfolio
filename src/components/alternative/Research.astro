@@ -9,9 +9,9 @@ const { lang } = Astro.props;
 const t = text(lang);
 const r = routes(lang);
 const rows = [
-  ...work.research.map((p) => ({ href: p.slug === "domingo-blues" ? p.link : r.project(p.slug), title: loc(p, lang).title, sub: loc(p, lang).subtitle && `${loc(p, lang).subtitle}, ${p.year}`, img: cover(p) })),
-  { href: r.feral, title: t.feral.title, sub: t.feral.note, img: feralImages[0] },
-];
+  ...work.research.map((p) => ({ href: p.slug === "domingo-blues" ? p.link : r.project(p.slug), title: loc(p, lang).title, sub: loc(p, lang).subtitle && `${loc(p, lang).subtitle}, ${p.year}`, img: cover(p), year: p.year })),
+  { href: r.feral, title: t.feral.title, sub: t.feral.note, img: feralImages[0], year: 2026 },
+].sort((a, b) => b.year - a.year);
 ---
 
 <Classic lang={lang} title={t.nav.research} otherHref={routes(t.other.lang).tab("research")} current="research" colorIndex={5}>

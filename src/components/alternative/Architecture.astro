@@ -12,7 +12,7 @@ const s = t.sections;
 const list = [
   ...work.builtArch.map((p) => ({ p, g: "built" })),
   ...work.unbuiltArch.map((p) => ({ p, g: "unbuilt" })),
-];
+].sort((a, b) => b.p.year - a.p.year);
 const filters = [
   ["all", lang === "es" ? "Todo" : "All", list.length],
   ["built", s.built, work.builtArch.length],
