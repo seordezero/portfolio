@@ -4,7 +4,8 @@ interface GalleryImage {
   type?: "image" | "video";
   title?: string;
   desc?: string;
-  href?: string; // a link out (a video on YouTube): the slide opens it in a new tab instead of the lightbox
+  poster?: string; // /alternative videos: the frame shown on the slide
+  href?: string; // a YouTube video: the slide shows a frame and the lightbox streams it
 }
 interface Props {
   slug: string;
@@ -23,7 +24,7 @@ const { slug, images, alt = "", base } = Astro.props;
         const n = String(i + 1).padStart(2, "0");
         const label = `${alt} — ${i + 1}`;
         const isVideo = image.type === "video" || !!image.href;
-        const out = image.href ? { target: "_blank", rel: "noopener noreferrer" } : { "data-lightbox": true };
+        const out = { "data-lightbox": true };
         return (
           <a
             class={`carousel__item${isVideo ? " carousel__item--video" : ""}`}
@@ -36,7 +37,7 @@ const { slug, images, alt = "", base } = Astro.props;
             aria-label={label}
           >
             <img
-              src={base ? base + image.file : `/images/${slug}/thumb/${n}.jpg`}
+              src={base ? base + (image.poster || image.file) : `/images/${slug}/thumb/${n}.jpg`}
               alt={label}
               width="512"
               height="512"

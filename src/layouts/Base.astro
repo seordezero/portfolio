@@ -67,6 +67,11 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
           h.backgroundColor = "rgb(" + best + ")";
         }
       } catch (e) {}
+      // A page morphing in from the last one keeps its squares hidden until then (see the script after .frame).
+      try {
+        if (sessionStorage.getItem("fxShape") && sessionStorage.getItem("fxPath") !== location.pathname)
+          document.documentElement.classList.add("shaping");
+      } catch (e) {}
     </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -129,29 +134,6 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
       <slot name="corners" />
     </div>
 
-    <script is:inline>
-      // The square blends from the last page's colour into this one's instead of jumping.
-      // Runs after the palette script (in the corners), so it blends between the colours actually shown.
-      (function () {
-        try {
-          var b = document.body, now = b.style.getPropertyValue("--paper").trim();
-          var prev = sessionStorage.getItem("fxPaper");
-          sessionStorage.setItem("fxPaper", now);
-          // Coming from a page whose square was already open: this one starts open too (no shrink and regrow).
-          if (sessionStorage.getItem("fxOpened") === "1") document.documentElement.classList.add("from-open");
-          addEventListener("pagehide", function () {
-            try { sessionStorage.setItem("fxOpened", document.querySelector(".opened") ? "1" : "0"); } catch (e) {}
-          });
-          if (!prev || prev === now || sessionStorage.getItem("fxPath") === location.pathname) return;
-          b.style.setProperty("--paper", prev);
-          requestAnimationFrame(function () { requestAnimationFrame(function () {
-            b.classList.add("blend");
-            b.style.setProperty("--paper", now);
-          }); });
-        } catch (e) {}
-      })();
-    </script>
-
     <div class="frame">
       {layout === "split" ? (
         <div class="squares">
@@ -183,26 +165,63 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
         </section>
       )}
     </div>
+    <script is:inline>
+      // Page to page, the squares morph: each page leaves its squares' boxes and colours, and the next one draws
+      // plain boxes that move from those into its own (square <-> rectangle; one <-> two, which split or join along
+      // the pair's axis: side by side on a computer, stacked on a phone). Then the real squares show and their
+      // contents fade in. The first page of a visit only opens, if it is an open one.
+      (function () {
+        var html = document.documentElement, sq = [].slice.call(document.querySelectorAll(".frame .square"));
+        var box = function (e) { var r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, c: getComputedStyle(e).backgroundColor }; };
+        addEventListener("pagehide", function () { try { sessionStorage.setItem("fxShape", JSON.stringify(sq.map(box))); } catch (e) {} });
+        var prev = null, fresh = false;
+        try {
+          var saved = sessionStorage.getItem("fxShape");
+          fresh = !saved;
+          if (saved && sessionStorage.getItem("fxPath") !== location.pathname) prev = JSON.parse(saved);
+        } catch (e) {}
+        var next = sq.map(box), delay = 0;
+        if (!next.length) return;
+        if (!prev && fresh && document.querySelector(".opened")) {
+          var r = next[0], s = Math.min(r.w, r.h); // first visit: the square appears, then opens
+          prev = [{ x: r.x + (r.w - s) / 2, y: r.y + (r.h - s) / 2, w: s, h: s, c: r.c }];
+          delay = 350;
+        }
+        var reveal = function () {
+          html.classList.remove("shaping");
+          sq.forEach(function (e) { [].forEach.call(e.children, function (k) { k.animate && k.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "ease" }); }); });
+        };
+        // Into a project the two squares are simply there. Out of one, only into a square page: the two squares
+        // keep their size and slide together into one; into an open rectangle, nothing.
+        if (next.length === 2 || (prev && prev.length === 2 && document.querySelector(".opened"))) prev = null;
+        if (!prev || !prev.length) { html.classList.remove("shaping"); return; }
+        html.classList.add("shaping");
+        if (prev.length === 2) {
+          var t = next[0];
+          next = prev.map(function (p) { return { x: t.x + (t.w - p.w) / 2, y: t.y + (t.h - p.h) / 2, w: p.w, h: p.h, c: t.c }; });
+        }
+        var same = prev.every(function (p, i) { var n = next[i]; return n && Math.abs(p.x - n.x) + Math.abs(p.y - n.y) + Math.abs(p.w - n.w) + Math.abs(p.h - n.h) < 4; });
+        if (same) { reveal(); return; } // same shape: nothing moves, only the contents come in
+        var dur = 900, left = next.length;
+        next.forEach(function (n, i) {
+          var p = prev[i] || prev[0], g = document.createElement("div");
+          g.className = "shape-ghost";
+          document.body.appendChild(g);
+          var k = function (b) { return { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px", backgroundColor: b.c }; };
+          p = { x: p.x, y: p.y, w: p.w, h: p.h, c: n.c }; // one colour throughout: the next square's, so joining squares never show two papers
+          var a = g.animate([k(p), k(n)], { duration: dur, delay: delay, easing: "cubic-bezier(0.7, 0, 0.2, 1)", fill: "both" });
+          a.onfinish = function () { if (--left === 0) { reveal(); document.querySelectorAll(".shape-ghost").forEach(function (x) { x.remove(); }); } };
+        });
+      })();
+    </script>
 
     <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
-      <button class="lightbox__close" type="button" aria-label="Close">×</button>
       <figure class="lightbox__figure">
         <div class="lightbox__imgwrap">
           <img src="" alt="" />
           <video class="lightbox__video" controls playsinline preload="metadata" style="display:none"></video>
-          <button class="lightbox__zoom" type="button" aria-label="Zoom image">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
-              <line x1="16" y1="16" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <line x1="11" y1="8" x2="11" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            </svg>
-          </button>
+          <iframe class="lightbox__yt" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="display:none"></iframe>
         </div>
-        <figcaption class="lightbox__caption">
-          <h3 class="lightbox__title"></h3>
-          <p class="lightbox__desc"></p>
-        </figcaption>
       </figure>
     </div>
 
@@ -411,9 +430,9 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
         const img = box.querySelector("img");
         const video = box.querySelector(".lightbox__video");
         const wrap = box.querySelector(".lightbox__imgwrap");
-        const zoomBtn = box.querySelector(".lightbox__zoom");
-        const titleEl = box.querySelector(".lightbox__title");
-        const descEl = box.querySelector(".lightbox__desc");
+        const yt = box.querySelector(".lightbox__yt");
+        // A YouTube link streams in the big view; any other video plays in the <video>.
+        const ytId = (u) => (u || "").match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})/)?.[1];
         let items = [];
         let idx = 0;
         let zoomed = false;
@@ -424,6 +443,7 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
           if (!on) img.style.transformOrigin = "center center";
         };
         const stopVideo = () => {
+          if (yt) { yt.removeAttribute("src"); yt.style.display = "none"; wrap?.classList.remove("is-yt"); }
           if (!video) return;
           video.pause();
           video.removeAttribute("src");
@@ -434,11 +454,17 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
           const it = items[idx];
           if (!it) return;
           setZoom(false);
-          titleEl.textContent = it.title || "";
-          descEl.textContent = it.desc || "";
-          if (it.type === "video" && video) {
+          const id = ytId(it.src);
+          if (id && yt) {
+            stopVideo();
             img.style.display = "none";
-            if (zoomBtn) zoomBtn.style.display = "none";
+            if (video) video.style.display = "none";
+            wrap?.classList.add("is-yt");
+            yt.style.display = "";
+            yt.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
+          } else if (it.type === "video" && video) {
+            stopVideo();
+            img.style.display = "none";
             video.style.display = "";
             video.src = it.src || "";
             video.load();
@@ -446,7 +472,6 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
             stopVideo();
             if (video) video.style.display = "none";
             img.style.display = "";
-            if (zoomBtn) zoomBtn.style.display = "";
             img.src = it.src || "";
             img.alt = it.alt || "";
           }
@@ -471,19 +496,13 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
           render();
         };
 
-        // Zoom: the magnifier toggles; moving the cursor over the image pans it
-        zoomBtn?.addEventListener("click", (e) => { e.stopPropagation(); setZoom(!zoomed); });
-        wrap?.addEventListener("click", (e) => {
-          if (e.target.closest(".lightbox__zoom")) return;
-          if (zoomed) setZoom(false);
-        });
-        wrap?.addEventListener("mousemove", (e) => {
-          if (!zoomed) return;
+        // Zoom: clicking the image toggles it, centred on the click; the cursor then pans
+        const aim = (e) => {
           const r = wrap.getBoundingClientRect();
-          const px = ((e.clientX - r.left) / r.width) * 100;
-          const py = ((e.clientY - r.top) / r.height) * 100;
-          img.style.transformOrigin = `${px}% ${py}%`;
-        });
+          img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+        };
+        img.addEventListener("click", (e) => { if (!zoomed) aim(e); setZoom(!zoomed); });
+        wrap?.addEventListener("mousemove", (e) => { if (zoomed) aim(e); });
 
         // Build a list per gallery from its (non-clone) thumbnails
         document.querySelectorAll("[data-carousel]").forEach((c) => {
@@ -501,14 +520,14 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
             a.addEventListener("click", (e) => {
               e.preventDefault();
               // Only zoom when the image itself is clicked (not blank space)
-              if (e.target.closest("img")) open(list, i);
+              if (e.target.closest("img, .carousel__play")) open(list, i);
             });
           });
         });
 
-        // Click on the dark backdrop (not the image/caption) closes
+        // A viewer: any click outside the image itself goes back
         box.addEventListener("click", (e) => {
-          if (e.target.closest(".lightbox__figure")) return;
+          if (e.target.closest("img, video, iframe")) return;
           close();
         });
 
@@ -561,6 +580,11 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
         const lightbox = document.getElementById("lightbox");
         const lightboxOpen = () => lightbox && lightbox.classList.contains("is-open");
 
+        const cards = scroller.classList.contains("cards");
+        const row = () => { const s = getComputedStyle(scroller); return parseFloat(s.getPropertyValue("--s")) + parseFloat(s.getPropertyValue("--g")); };
+        // Firefox reports the wheel in lines (deltaMode 1), the others in pixels.
+        const px = (e) => e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? scroller.clientHeight : 1);
+        let acc = 0, until = 0;
         window.addEventListener(
           "wheel",
           (e) => {
@@ -568,7 +592,19 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
             // the page behind it.
             if (lightboxOpen()) return;
             if (inGallery(e.target)) return;
-            scroller.scrollTop += e.deltaY;
+            // A card grid: over it, the browser's own wheel scroll with its row snap. Elsewhere, one row per gesture
+            // (setting scrollTop by a few pixels was snapped straight back, differently in each browser).
+            if (cards) {
+              if (scroller.contains(e.target)) return;
+              e.preventDefault();
+              acc += px(e);
+              if (Math.abs(acc) > 40 && performance.now() > until) {
+                scroller.scrollBy({ top: Math.sign(acc) * row(), behavior: "smooth" });
+                until = performance.now() + 450; acc = 0;
+              }
+              return;
+            }
+            scroller.scrollTop += px(e);
             e.preventDefault();
           },
           { passive: false }
@@ -576,7 +612,6 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
 
         // Touch: a finger on the scroller itself gets the phone's own scrolling (momentum, and the card grid's
         // row snap). Only a swipe outside it is passed on: a card grid moves one row, anything else follows the finger.
-        const cards = scroller.classList.contains("cards");
         let startY = null, lastY = null;
         window.addEventListener(
           "touchstart",
@@ -602,8 +637,7 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
           "touchend",
           () => {
             if (startY !== null && cards && Math.abs(startY - lastY) > 30) {
-              const row = parseFloat(getComputedStyle(scroller).getPropertyValue("--s")) + parseFloat(getComputedStyle(scroller).getPropertyValue("--g"));
-              scroller.scrollBy({ top: Math.sign(startY - lastY) * row, behavior: "smooth" });
+              scroller.scrollBy({ top: Math.sign(startY - lastY) * row(), behavior: "smooth" });
             }
             startY = lastY = null;
           },
@@ -652,7 +686,7 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
         if (idx === -1) return; // only on the three main pages
         const frame = document.querySelector(".frame");
         const go = (url, dir) => {
-          if (frame) {
+          if (frame && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
             frame.style.transition = "transform 0.28s ease, opacity 0.28s ease";
             frame.style.transform = `translateX(${dir * -32}vw)`;
             frame.style.opacity = "0";

@@ -8,6 +8,8 @@ export interface ProjectImage {
   title: string;
   desc: string;
   href?: string;
+  type?: "image" | "video";
+  poster?: string;
 }
 
 export interface BodyBlock {

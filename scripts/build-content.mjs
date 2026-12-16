@@ -22,25 +22,26 @@ const THUMB = 512;
 const FULL_MAX = 2200;
 
 // Colours reserved for the three main pages (never given to a project).
-const RESERVED = new Set(["#e2231a", "#f2b705", "#1b2ed6", "#111110", "#3d1e8a", "#6f8a00"]);
+const RESERVED = new Set(["#e2231a", "#f4bf11", "#2a08e7", "#111110", "#3d1e8a", "#c6ff0a"]);
 
 // Ordered pool of [square, backdrop] pairs. First nine match the originals;
 // the rest are spares for new projects. Each square is handed out at most once.
 const POOL = [
-  ["#6a1b9a", "#f2b705"], ["#0d8a8a", "#ff4d8d"], ["#f25c05", "#1b2ed6"],
-  ["#0f8a3d", "#f4f1ea"], ["#ff4d8d", "#0d8a8a"], ["#3d1e8a", "#f25c05"],
-  ["#b5d400", "#6a1b9a"], ["#111110", "#e2231a"], ["#f4f1ea", "#0f8a3d"],
+  ["#3d1e8a", "#f4bf11"], ["#37e1ae", "#ff4d8d"], ["#ff7700", "#2a08e7"],
+  ["#03771a", "#f4f1ea"], ["#ff4d8d", "#37e1ae"], ["#3d1e8a", "#ff7700"],
+  ["#c6ff0a", "#3d1e8a"], ["#111110", "#e2231a"], ["#f4f1ea", "#03771a"],
   ["#d81e5b", "#16161f"], ["#00897b", "#ffd166"], ["#5e35b1", "#c5e063"],
   ["#ef6c00", "#00485f"], ["#c2185b", "#e6e2d3"], ["#1565c0", "#ff8a65"],
   ["#6d4c41", "#b2dfdb"], ["#7b1fa2", "#dce775"], ["#e64a19", "#0d3b66"],
 ];
 
+// Black or white, whichever has the higher WCAG contrast (same rule as src/data/colors.ts).
+const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
 function readableInk(hex) {
-  const h = hex.replace("#", "");
-  const r = parseInt(h.slice(0, 2), 16);
-  const g = parseInt(h.slice(2, 4), 16);
-  const b = parseInt(h.slice(4, 6), 16);
-  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.58 ? "#111110" : "#ffffff";
+  const L = lum(hex);
+  return 1.05 / (L + 0.05) >= (L + 0.05) / (lum("#111110") + 0.05) ? "#ffffff" : "#111110";
 }
 
 function parseProjectTxt(text) {

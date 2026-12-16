@@ -36,11 +36,10 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
       (() => {
         const pal = localStorage.getItem("alt-palette") || "1";
         const tones = { // every colour of src/data/colors.ts -> its muted counterpart
-          "#e2231a": "#a8705a", "#111110": "#3b3a38", "#f2b705": "#d8bb77", "#3d1e8a": "#7e828c",
-          "#1b2ed6": "#8e9aa6", "#6f8a00": "#9a9670", "#6a1b9a": "#bfa299", "#0d8a8a": "#778c83",
-          "#ff4d8d": "#d7b8ae", "#f25c05": "#b98b73", "#0f8a3d": "#8a9384", "#b5d400": "#c6b695", "#f4f1ea": "#e6e1d6",
+          "#111110": "#3b3a38", "#3d1e8a": "#7e828c", "#ff4d8d": "#d7b8ae", "#f4f1ea": "#e6e1d6", "#37e1ae": "#778c83", "#e2231a": "#a8705a", "#f4bf11": "#d8bb77", "#2a08e7": "#8e9aa6", "#03771a": "#8a9384", "#c6ff0a": "#c6b695", "#ff7700": "#b98b73",
         };
-        const ink = (h) => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > 0.58 ? "#111110" : "#ffffff"; };
+        const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+        const ink = (h) => { const L = lum(h); return 1.05 / (L + 0.05) >= (L + 0.05) / (lum("#111110") + 0.05) ? "#ffffff" : "#111110"; };
         const b = document.body, st = b.style, get = (v) => st.getPropertyValue(v).trim().toLowerCase();
         if (pal !== "1") {
           const sq = pal === "3" ? "#ffffff" : tones[get("--paper")] || get("--paper");
@@ -101,6 +100,8 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
 <style is:global>
   /* The menu never touches the square: every square leaves a clear band above and below it,
      taller than the menu, the name and the MAPEA mark. */
+  /* The page never scrolls, in any browser: only panels scroll inside. */
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   :root {
     --clear: 96px; --side: var(--clear);
     --S: min(calc(var(--vw, 100vw) * 0.92), calc(var(--vh, 100dvh) - 2 * var(--clear)), 1100px);
@@ -112,47 +113,29 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
       --vw: clamp(1100px, 100vw, max(1100px, 220dvh));
       --vh: clamp(650px, 100dvh, max(650px, calc(max(100vw, 1100px) / 1.45)));
     }
-    html, body { overflow: hidden; }
     .frame, .corners { position: fixed; left: 50%; top: 50%; width: var(--vw); height: var(--vh); min-height: 0; transform: translate(-50%, -50%); }
   }
   .square--single { width: var(--S); }
   .square--content, .square--gallery { width: min(calc(var(--vw, 100vw) * 0.42), calc(var(--vh, 100dvh) - 2 * var(--clear))); }
 
-  /* Tab pages: the square appears, then opens into the whole field between the bands,
-     and its contents come in once it is open. Everything inside is sized to fit, never to scroll. */
+  /* Tab pages: the square opens into the whole field between the bands. Everything inside is sized to fit,
+     never to scroll. The move from page to page is the morph in Base.astro. */
   .square--single:has(.opened) {
     aspect-ratio: auto;
     width: calc(var(--vw, 100vw) - 2 * var(--side));
     height: calc(var(--vh, 100dvh) - 2 * var(--clear));
-    animation: sq-open 0.9s cubic-bezier(0.7, 0, 0.2, 1) 0.35s both;
   }
-  @keyframes sq-open { from { width: var(--S); height: var(--S); } }
   .square:has(.opened) .square__scroll { overflow: hidden; }
   .square:has(.opened) .square__scroll > main { height: 100%; min-height: 0; }
-  .opened { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 1rem; animation: sq-in 0.5s ease 1.15s both; }
-  @keyframes sq-in { from { opacity: 0; transform: translateY(8px); } }
-  @media (prefers-reduced-motion: reduce) { .square--single:has(.opened), .opened { animation: none; } }
-  /* From one open page to another the square stays put; only the new contents fade in, nothing moves. */
-  html.from-open .square--single:has(.opened) { animation: none; }
-  html.from-open .opened { animation: sq-fade 0.6s ease both; }
-  @keyframes sq-fade { from { opacity: 0; } }
-  /* The way back: from an open page to a square one (home, CV, contact) the rectangle closes into the square,
-     then its contents come in. */
-  html.from-open .square--single:not(:has(.opened)) {
-    aspect-ratio: auto; height: var(--S);
-    animation: sq-close 0.9s cubic-bezier(0.7, 0, 0.2, 1) both;
-  }
-  @keyframes sq-close { from { width: calc(var(--vw, 100vw) - 2 * var(--side)); height: calc(var(--vh, 100dvh) - 2 * var(--clear)); } }
-  html.from-open .square--single:not(:has(.opened)) .square__scroll { animation: sq-in 0.5s ease 0.8s both; }
-  @media (prefers-reduced-motion: reduce) { html.from-open .square--single, html.from-open .square--single .square__scroll { animation: none; } }
-  /* On narrow screens the CV is already the open rectangle (see CV.astro): nothing to close. */
-  @media (max-width: 900px) {
-    html.from-open .square--single:has(.cv) { height: calc(100dvh - 2 * var(--clear)); animation: none; }
-  }
+  .opened { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 1rem; }
+  /* While the morph runs the real squares wait hidden; the boxes moving into place stand in for them. */
+  html.shaping .frame .square { visibility: hidden; }
+  .shape-ghost { position: fixed; z-index: 1; pointer-events: none; }
 
   /* The fixed view of squares (set by the script in Classic); the scroll locks on each row. */
   .cards { flex: 1 1 0; scroll-snap-type: y mandatory; scroll-padding-top: var(--g, 1rem); min-height: 0; display: grid; grid-template-columns: repeat(var(--c, 3), var(--s, 0px)); grid-auto-rows: var(--s, 0px);
     gap: var(--g, 1rem); padding: var(--g, 1rem); justify-content: center; align-content: start; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; list-style: none; margin: 0; }
+  .cards::-webkit-scrollbar { display: none; }
   .cards > li { min-width: 0; min-height: 0; scroll-snap-align: start; }
   /* The tab text: two cells side by side (one on the phone), its edge drawn. */
   .cards > li.cards__text { grid-column: span var(--span, 2); border: 1px solid currentColor; padding: calc(var(--g, 1rem) * 0.9); overflow: hidden;
@@ -172,6 +155,7 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
     background: linear-gradient(transparent 35%, rgb(0 0 0 / 0.62)); color: #fff; opacity: 0; transition: opacity 0.2s ease;
   }
   .card:hover .card__cap, .card:focus-visible .card__cap { opacity: 1; }
+  @media (hover: none) { .card__cap { opacity: 1; } }
   .card__cap .card__n, .card__cap .card__s { color: rgb(255 255 255 / 0.8); }
   .card__n { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
   .card__t { font-family: var(--font-display); text-transform: uppercase; font-size: clamp(0.72rem, 1.5cqi, 1.15rem); line-height: 1; letter-spacing: -0.01em; }
@@ -183,15 +167,14 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
   .corners .corners__name { font-size: 0.8rem; letter-spacing: 0.04em; line-height: inherit; }
   /* Bottom corners: palette (left) and language (right). */
   .corners__pal, .corners__lang {
-    position: absolute; bottom: 20px; display: flex; gap: 14px; pointer-events: auto;
-    font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-corner);
+    position: absolute; bottom: 20px; display: flex; gap: 2px; pointer-events: auto;
+    font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-corner);
   }
   .corners__pal { left: 20px; }
   .corners__lang { right: 20px; }
-  .corners__pal button { all: unset; cursor: pointer; opacity: 0.55; }
-  .corners__pal button:hover, .corners__lang a:hover { opacity: 1; }
-  .corners__lang a { opacity: 0.55; }
-  .corners__pal button[aria-pressed="true"], .corners__lang [aria-current] { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+  /* 24 px targets (WCAG 2.5.8); the current one is underlined. */
+  .corners__pal button, .corners__lang a, .corners__lang span { all: unset; cursor: pointer; min-width: 24px; min-height: 24px; display: inline-grid; place-items: center; }
+  .corners__pal button[aria-pressed="true"], .corners__lang [aria-current] { text-decoration: underline; text-underline-offset: 3px; }
   .corners__pal button:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
   /* MAPEA has its own place under Tools: no corner mark here. */
   .corners__mapea { display: none; }
@@ -202,7 +185,9 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
 
   @media (max-width: 900px) {
     :root { --clear: 124px; --side: 12px; --S: min(calc(100vw - 24px), calc(100dvh - 2 * var(--clear))); }
-    .square--content, .square--gallery { width: min(calc((100dvh - 2 * var(--clear) - 24px) / 2), calc(100vw - 24px)); }
+    /* Phone: the two project squares stack, each as wide as the square and the open rectangle, and together they
+       fill the same field as the rectangle (so they split from it and join into it vertically). */
+    .square--content, .square--gallery { aspect-ratio: auto; width: calc(100vw - 2 * var(--side)); height: calc((100dvh - 2 * var(--clear) - 24px) / 2); }
     .squares { justify-content: center; gap: 24px; }
     .card__s { display: none; }
     .card__t { font-size: 0.72rem; }
@@ -217,7 +202,7 @@ const palettes = lang === "es" ? ["Color", "Pastel", "Monocromo"] : ["Colour", "
     .corners .corners__name { font-size: 0.9rem; bottom: 12px; }
     /* The card grid scrolls under the finger natively: vertical only, and the page behind never moves. */
     .cards { touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-    .corners__pal, .corners__lang { bottom: 40px; font-size: 0.7rem; }
+    .corners__pal, .corners__lang { bottom: 40px; }
     .corners__pal { left: 12px; }
     .corners__lang { right: 12px; }
   }

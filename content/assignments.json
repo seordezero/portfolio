@@ -1,31 +1,31 @@
 {
   "secciones-de-sonido": [
-    "#6a1b9a",
-    "#f2b705"
+    "#3d1e8a",
+    "#f4bf11"
   ],
   "cph-mothership": [
-    "#0d8a8a",
+    "#37e1ae",
     "#ff4d8d"
   ],
   "master-advanced-architecture": [
-    "#f25c05",
-    "#1b2ed6"
+    "#ff7700",
+    "#2a08e7"
   ],
   "algoritmia": [
-    "#0f8a3d",
+    "#03771a",
     "#f4f1ea"
   ],
   "la-bienvenida": [
     "#ff4d8d",
-    "#0d8a8a"
+    "#37e1ae"
   ],
   "jiron-tumbes": [
     "#3d1e8a",
-    "#f25c05"
+    "#ff7700"
   ],
   "foldable-breakfast-table": [
-    "#b5d400",
-    "#6a1b9a"
+    "#c6ff0a",
+    "#3d1e8a"
   ],
   "fable": [
     "#111110",
@@ -33,6 +33,6 @@
   ],
   "workshop-pucp-eth-zurich": [
     "#f4f1ea",
-    "#0f8a3d"
+    "#03771a"
   ]
 }

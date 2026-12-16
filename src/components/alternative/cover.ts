@@ -6,6 +6,7 @@ const own: Record<string, string> = {
   mapea: "/alternative/projects/mapea/logo.svg",
   telar: "/alternative/projects/telar/logo.svg",
   "visor-goya": "/alternative/projects/visor-goya/logo.svg",
+  "domingo-blues": "/alternative/projects/domingo-blues/thumb.jpg",
   "jiron-tumbes": "/images/jiron-tumbes/full/01.png",
 };
 

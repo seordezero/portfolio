@@ -30,10 +30,6 @@ const filters = [
       ))}
     </fieldset>
     <ul class="cards">
-      <li class="cards__text">
-        <p class="cards__lead">{t.archText}</p>
-        <p class="cards__services">{t.services.join(" · ")} — <a href={r.tab("contact")}>{t.nav.contact}</a></p>
-      </li>
       {list.map(({ p, g }, i) => (
         <li data-g={g}>
           <a class="card" href={r.project(p.slug)}>
@@ -50,7 +46,7 @@ const filters = [
 
 <style>
   .filter { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
-  .filter label { cursor: pointer; opacity: 0.55; }
+  .filter label { cursor: pointer; }
   .filter label:has(:checked) { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
   .filter label:has(:focus-visible) { outline: 1px solid currentColor; outline-offset: 3px; }
   .filter input { position: absolute; opacity: 0; pointer-events: none; }

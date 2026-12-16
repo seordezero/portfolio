@@ -26,3 +26,6 @@ pnpm-debug.log*
 # editors
 .vscode/
 .idea/
+
+# Local-only boards (palette), never published
+public/_local/

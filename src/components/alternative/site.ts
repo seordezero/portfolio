@@ -4,7 +4,7 @@ import { projects, type Project } from "../../data/projects";
 export type Lang = "es" | "en";
 export const MAIL = "seordezero@gmail.com";
 
-export const tabs = ["research", "arch", "furniture", "tools", "cv", "contact"] as const;
+export const tabs = ["arch", "tools", "furniture", "research", "cv", "contact"] as const;
 export type Tab = (typeof tabs)[number];
 const slugs: Record<Lang, Record<Tab, string>> = {
   es: { research: "investigacion", arch: "arquitectura", furniture: "muebles", tools: "herramientas", cv: "cv", contact: "contacto" },
@@ -28,6 +28,9 @@ const built: Record<string, boolean> = {
   "remodelacion-varea": true,
   "jiron-tumbes": false,
   "goya-58": false,
+  "nuevo-amanecer": false,
+  "areas-comunes-junin": false,
+  "ampliacion-jochamowitz": false,
 };
 
 // Projects that live only in /alternative: images in public/alternative/projects/<slug>/.
@@ -37,6 +40,9 @@ const extra = (slug: string, n: number, d: Omit<Project, "slug" | "images" | "co
   base: `/alternative/projects/${slug}/`,
   images: Array.from({ length: n }, (_, i) => ({ file: `${String(i + 1).padStart(2, "0")}.jpg`, title: "", desc: "" })),
 });
+// Render videos: vNN.mp4 beside its poster frame vNN.jpg, after the images.
+const withVideos = <E extends Extra>(e: E, n: number): E => ({ ...e, images: [...e.images,
+  ...Array.from({ length: n }, (_, i) => { const v = `v${String(i + 1).padStart(2, "0")}`; return { file: `${v}.mp4`, type: "video" as const, poster: `${v}.jpg`, title: "Vídeo", desc: "" }; })] });
 export const extras: Extra[] = [
   extra("playa-del-sol", 7, {
     title: "Casa en Playa del Sol", subtitle: "remodelación de una casa de playa, Asia, Lima", year: 2021, category: "Architecture", collaborators: ["Carolina Rivera"],
@@ -53,6 +59,28 @@ export const extras: Extra[] = [
     title: "Reforma Goya 58", subtitle: "vivienda, Madrid", year: 2026, category: "Architecture",
     body: [{ type: "p", text: "Reforma integral de una vivienda en Madrid: salón, comedor, despacho, dormitorio y entrada, con su mobiliario y su presupuesto." }],
   }), cover: 6 },
+  withVideos(extra("nuevo-amanecer", 5, {
+    title: "Nuevo Amanecer", subtitle: "condominio de casas de campo, Perú", year: 2023, category: "Architecture",
+    body: [
+      { type: "p", text: "Condominio de casas de campo para Hernando Del Prado: lotización, tres tipologías de vivienda de 84 a 187 m², portón de ingreso, piscina y zona común." },
+      { type: "p", text: "Un recinto cerrado con calles arboladas entre casas de una planta, pensado para que el verde crezca dentro de un paisaje seco." },
+    ],
+  }), 2),
+  extra("areas-comunes-junin", 6, {
+    title: "Junín 249", subtitle: "lobbies y piscina de un edificio, Barranco, Lima", year: 2020, category: "Architecture", collaborators: ["Carolina Rivera"],
+    body: [
+      { type: "p", text: "Estudio previo para remodelar las áreas comunes de un edificio en Barranco: los dos lobbies y la terraza de la piscina." },
+      { type: "p", text: "Del levantamiento y el modelo 3D del edificio al análisis del estado actual y una propuesta preliminar: nueva pérgola, revestimientos, mobiliario e iluminación." },
+      { type: "p", text: "La pérgola es una fila de pórticos de madera con columnas en arco: las viguetas reparten el peso del techo sobre las vigas, y cada arco lo baja a su zapata." },
+    ],
+  }),
+  extra("ampliacion-jochamowitz", 3, {
+    title: "Ampliación Jochamowitz", subtitle: "dormitorio y terraza, Barranco, Lima", year: 2020, category: "Architecture",
+    body: [
+      { type: "p", text: "Techar parte del patio junto al dormitorio principal de un departamento para convertirlo en un gimnasio personal." },
+      { type: "p", text: "El nuevo techo repite la laja del patio, el piso sigue el del dormitorio, la mampara existente cierra un lado y una nueva de hojas correderas abre el otro hacia el patio. Planos de arquitectura, presupuesto y cronograma." },
+    ],
+  }),
   extra("fable-encastre", 3, {
     title: "Encastre", subtitle: "escritorio, faBle", year: 2020, category: "Design",
     body: [{ type: "p", text: "Escritorio de faBle: tableros de madera cortados en CNC que se arman por encastre." }],
@@ -68,6 +96,34 @@ export const extras: Extra[] = [
   extra("fable-escuadra", 5, {
     title: "Escuadra", subtitle: "soporte elevador para laptop, faBle", year: 2020, category: "Design",
     body: [{ type: "p", text: "Soporte elevador para laptop pensado para la flexibilidad de uso, la ergonomía y la portabilidad. Una ligera inclinación sube la pantalla a una altura que mejora la postura. Sus piezas se encastran de tres maneras, también para sostener libros o tabletas." }],
+  }),
+  extra("ecologias-de-la-madera", 8, {
+    title: "Ecologías de la madera", subtitle: "cartografía para un libro del BID, Uruguay", year: 2024, category: "Research",
+    body: [
+      { type: "p", text: "Mapas y diagramas para «Ecologías de la madera», un libro del BID sobre la construcción en madera en Uruguay, hecho por encargo de Mariano Gómez Luque." },
+      { type: "p", text: "Del mundo al país: bosque nativo e incendios en Sudamérica, bosque plantado en Uruguay y las cadenas de la madera —celulosa, aserrío, industria y leña— trazadas desde el monte hasta la planta. Datos en QGIS, dibujo en Rhino, Grasshopper e Illustrator, y diagramas del ciclo de la madera y de sus actores." },
+    ],
+  }),
+  { ...extra("domingo-blues", 6, {
+    title: "Domingo Blues", subtitle: "", year: 2024, category: "Research",
+    body: [
+      { type: "p", text: "Revista colectiva sobre la dominguitis, escrita por amigos desde España, Latinoamérica, Estados Unidos, Alemania y China, cada uno en su idioma. Maqueté los números 0 y 1 y su edición digital." },
+      { type: "p", text: "En el número 1 escribo «El domingo del arquitecto»: el oficio en su domingo, y la pregunta de si el espacio tiene que ser construido." },
+    ],
+  }), link: "https://domingoblues.com" },
+  extra("mueble-tv-rubio", 3, {
+    title: "Mueble de TV", subtitle: "para Toña Rubio y Héctor Maggi", year: 2021, category: "Design",
+    body: [
+      { type: "p", text: "Mueble de televisión a medida. Se ordena desde la altura media de la pantalla, a la altura de los ojos de quien está sentado." },
+      { type: "p", text: "Los cajones esconden controles y equipos, las repisas guardan objetos con valor simbólico y una base larga recorre el muro para libros de gran formato, macetas, lámparas o equipos de sonido." },
+    ],
+  }),
+  extra("mesa-noche-escandon", 2, {
+    title: "Mesa de noche", subtitle: "para Valeria Escandón", year: 2020, category: "Design",
+    body: [
+      { type: "p", text: "Mesa de noche de 55 × 40 × 77 cm en triplay de 18 mm cortado en CNC: veintidós piezas que se arman por encastre, sin tornillos." },
+      { type: "p", text: "Un cuerpo de laterales, fondo, base y tapa, dos cajones con sus correderas de madera y una repisa alta. La axonometría explotada muestra cada pieza en el orden en que se monta." },
+    ],
   }),
   extra("credenza-goz", 5, {
     title: "Credenza GOZ", subtitle: "mueble de madera", year: 2026, category: "Design",
@@ -115,21 +171,47 @@ const own = (slug: string, n: number) => {
   const p = projects.find((x) => x.slug === slug)!;
   return { ...p, cover: 1, base: `/alternative/projects/${slug}/`, images: Array.from({ length: n }, (_, i) => ({ file: `${String(i + 1).padStart(2, "0")}.jpg`, title: "", desc: "" })) } as Extra;
 };
-const owned = [own("la-bienvenida", 1)];
+const owned = [withVideos(own("la-bienvenida", 1), 2)];
 export const allProjects: Project[] = [...projects.filter((p) => !owned.some((o) => o.slug === p.slug)), ...extras, ...owned, ...toolProjects];
 export const imageBase = (p: Project) => (p as Extra).base ?? `/images/${p.slug}/full/`;
 
-// A project in the page's language: content projects carry their Spanish text in `es` (from project.es.txt).
-export const loc = <P extends Project>(p: P, lang: Lang): P => (lang === "es" && p.es ? { ...p, ...p.es } : p);
+// English text for the projects written here in Spanish. Proper names keep their title (title null).
+type EnText = { title?: string; subtitle: string; body: Project["body"] };
+const enText: Record<string, EnText> = {
+  "playa-del-sol": {"title": "Playa del Sol House", "subtitle": "renovation of a beach house, Asia, Lima", "body": [{"type": "p", "text": "Renovation of a beach house, from the 3D survey to the finished work: design proposal, furniture and landscaping, architectural and detail drawings."}, {"type": "p", "text": "The work covers the entrance structure, laundry, home office, living rooms, guest bedroom, stair, kitchen, dining room, terrace, pool and roof terrace, with its furniture and its roof."}]},
+  "remodelacion-varea": {"title": "Varea Renovation", "subtitle": "apartment, Barranco, Lima", "body": [{"type": "p", "text": "Renovation of an apartment in Barranco: layout, custom furniture and detail drawings."}]},
+  "goya-58": {"title": "Goya 58 Renovation", "subtitle": "home, Madrid", "body": [{"type": "p", "text": "Full renovation of a home in Madrid: living room, dining room, study, bedroom and entrance, with its furniture and its budget."}]},
+  "nuevo-amanecer": {"subtitle": "country house condominium, Peru", "body": [{"type": "p", "text": "Country house condominium for Hernando Del Prado: subdivision, three house types from 84 to 187 m², entrance gate, pool and common area."}, {"type": "p", "text": "A walled enclave with tree-lined streets between single-storey houses, meant for green to grow inside a dry landscape."}]},
+  "areas-comunes-junin": {"subtitle": "lobbies and pool of an apartment building, Barranco, Lima", "body": [{"type": "p", "text": "Preliminary study to renovate the common areas of a building in Barranco: the two lobbies and the pool terrace."}, {"type": "p", "text": "From the survey and 3D model of the building to an analysis of its current state and a preliminary proposal: new pergola, finishes, furniture and lighting."}, {"type": "p", "text": "The pergola is a row of timber frames with arched columns: the joists spread the roof's weight onto the beams, and each arch carries it down to its footing."}]},
+  "ampliacion-jochamowitz": {"title": "Jochamowitz Extension", "subtitle": "bedroom and terrace, Barranco, Lima", "body": [{"type": "p", "text": "Roofing part of the patio next to an apartment's main bedroom to turn it into a private gym."}, {"type": "p", "text": "The new roof repeats the patio's stone slab, the floor follows the bedroom's, the existing glass wall closes one side and a new sliding one opens the other onto the patio. Architectural drawings, budget and schedule."}]},
+  "fable-encastre": {"subtitle": "desk, faBle", "body": [{"type": "p", "text": "A faBle desk: CNC-cut wooden boards that fit together without fixings."}]},
+  "fable-prog": {"subtitle": "stepped shelving, faBle", "body": [{"type": "p", "text": "Stepped shelving by faBle, made of CNC-cut boards that slot together."}]},
+  "fable-consola": {"subtitle": "desk with a raised shelf, faBle", "body": [{"type": "p", "text": "A desk with a raised shelf for the screen. It slots together."}]},
+  "fable-escuadra": {"subtitle": "laptop stand, faBle", "body": [{"type": "p", "text": "A laptop stand designed for flexible use, ergonomics and portability. A slight tilt lifts the screen to a height that improves posture. Its pieces slot together in three ways, also to hold books or tablets."}]},
+  "ecologias-de-la-madera": {"subtitle": "maps for an IDB book, Uruguay", "body": [{"type": "p", "text": "Maps and diagrams for «Ecologías de la madera», an IDB book on timber construction in Uruguay, commissioned by Mariano Gómez Luque."}, {"type": "p", "text": "From the world to the country: native forest and fires in South America, planted forest in Uruguay and the timber chains (pulp, sawmilling, industry and firewood) traced from the forest to the plant. Data in QGIS, drawing in Rhino, Grasshopper and Illustrator, and diagrams of the timber cycle and its actors."}]},
+  "domingo-blues": {"subtitle": "", "body": [{"type": "p", "text": "A collective magazine about Sunday blues, written by friends from Spain, Latin America, the United States, Germany and China, each in their own language. I laid out issues 0 and 1 and their digital edition."}, {"type": "p", "text": "In issue 1 I write «El domingo del arquitecto» (The architect's Sunday): the profession on its day off, and the question of whether space has to be built."}]},
+  "mueble-tv-rubio": {"title": "TV Unit", "subtitle": "for Toña Rubio and Héctor Maggi", "body": [{"type": "p", "text": "A custom TV unit. It is set out from the middle of the screen, at the eye level of someone sitting down."}, {"type": "p", "text": "The drawers hide remotes and devices, the shelves hold objects of symbolic value, and a long base runs along the wall for large-format books, plants, lamps or speakers."}]},
+  "mesa-noche-escandon": {"title": "Nightstand", "subtitle": "for Valeria Escandón", "body": [{"type": "p", "text": "A 55 × 40 × 77 cm nightstand in CNC-cut 18 mm plywood: twenty-two pieces that slot together, no screws."}, {"type": "p", "text": "A carcass of sides, back, base and top, two drawers on wooden runners and a raised shelf. The exploded axonometric shows every piece in the order it goes together."}]},
+  "credenza-goz": {"subtitle": "wooden sideboard", "body": [{"type": "p", "text": "A wooden credenza designed for my father: studio photographs and fabrication drawings."}]},
+  "mapea": {"subtitle": "plot-by-plot urban analysis", "body": [{"type": "p", "text": "A real estate investment tool with an urbanist's eye: it gives every plot in a district the same twelve values, from what the zoning says to the city around it."}, {"type": "p", "text": "One codebase for Barranco, in Lima, and Carabanchel, in Madrid, with four urban indices from 0 to 100 that mean the same in both. It includes a browser, a comparator, a massing study and an extension that pins listings for sale on the map."}]},
+  "visor-goya": {"title": "Goya Viewer", "subtitle": "3D interior with its budget", "body": [{"type": "p", "text": "A web viewer for an interior and its furniture budget. The Rhino model is exported as it is and every item on the shopping sheet is a 3D object: you walk through the flat, step into each room and swap, hide or compare options while the total updates."}, {"type": "p", "text": "Made for the Goya 58 renovation: 49 items in six rooms, with doors, lamps and blinds that open and switch on. The client logs in with a password and their choices are saved on their device."}]},
+  "telar": {"subtitle": "patterns for a textile piece", "body": [{"type": "p", "text": "A parametric generator for a work by Ale: four looms hung on a fixed rhombus grid whose colours, together, draw a figure. Apart, the figure disappears."}, {"type": "p", "text": "The figure is drawn by hand or by points and the tool assigns colours rhombus by rhombus, with noise, porosity and grain so the weave does not look printed. Designs are saved online and exported for weaving."}]},
+  "pongo": {"subtitle": "plugin for Rhino and Grasshopper", "body": [{"type": "p", "text": "Tools I kept rebuilding as clusters until compiling them made more sense. In Grasshopper, one tab with three panels: Audio turns a WAV into a curve or MIDI notes; Mesh rebuilds a mesh as a trimmed surface or splits it with a projected curve; Util sorts, centres and divides curves four ways."}, {"type": "p", "text": "In Rhino, one panel with three pages: Pamba saves states of a block, Pinta exports passes by layer with their ID colour and material, and Library gathers custom commands such as a parametric door. For Rhino 8 on Windows."}]},
+};
+
+// A project in the page's language: content projects carry their Spanish text in `es` (from project.es.txt);
+// the projects written here in Spanish carry their English text in enText.
+export const loc = <P extends Project>(p: P, lang: Lang): P =>
+  lang === "es" ? (p.es ? { ...p, ...p.es } : p) : enText[p.slug] ? { ...p, ...enText[p.slug] } : p;
 
 const bySlug = (slugs: string[]) =>
   slugs.map((s) => allProjects.find((p) => p.slug === s)!).filter(Boolean);
 
 export const work = {
-  research: bySlug(["secciones-de-sonido", "algoritmia", "cph-mothership"]),
+  research: bySlug(["secciones-de-sonido", "algoritmia", "cph-mothership", "ecologias-de-la-madera", "domingo-blues"]),
   builtArch: bySlug(Object.keys(built).filter((s) => built[s])),
   unbuiltArch: bySlug(Object.keys(built).filter((s) => !built[s])),
-  furniture: bySlug(["foldable-breakfast-table", "credenza-goz", "fable-encastre", "fable-prog", "fable-consola", "fable-escuadra"]),
+  furniture: bySlug(["foldable-breakfast-table", "credenza-goz", "mueble-tv-rubio", "mesa-noche-escandon", "fable-encastre", "fable-prog", "fable-consola", "fable-escuadra"]),
   tools: toolProjects,
 };
 
@@ -148,25 +230,11 @@ export const t = (lang: Lang) => {
       ? { research: "Investigación", arch: "Arquitectura", furniture: "Muebles", tools: "Herramientas", cv: "CV", contact: "Contacto" }
       : { research: "Research", arch: "Architecture", furniture: "Furniture", tools: "Tools", cv: "CV", contact: "Contact" }) as Record<Tab, string>,
     summary: es
-      ? "Arquitecto, urbanista y diseñador computacional, con base en Madrid. Trabajo entre el proyecto de arquitectura, el análisis urbano y el desarrollo de herramientas de diseño."
-      : "Architect, urbanist and computational designer based in Madrid. I work across architectural design, urban analysis and the development of design tools.",
+      ? "Arquitecto, urbanista y diseñador computacional. Trabajo entre el proyecto de arquitectura, el análisis urbano y el desarrollo de herramientas de diseño."
+      : "Architect, urbanist and computational designer. I work across architectural design, urban analysis and the development of design tools.",
     sections: es
       ? { research: "Investigación", arch: "Arquitectura", built: "Construida", unbuilt: "No construida", furniture: "Muebles", tools: "Herramientas" }
       : { research: "Research", arch: "Architecture", built: "Built", unbuilt: "Unbuilt", furniture: "Furniture", tools: "Tools" },
-    toolsText: es
-      ? "Desarrollo herramientas que automatizan partes del proceso de diseño y visualización: leer una ciudad parcela a parcela, generar un patrón a partir de una figura, presentar un interior con su presupuesto. Las uso en mis proyectos y las implanto en otros estudios mediante consultoría y cursos."
-      : "I develop tools that automate parts of the design and visualisation process: reading a city plot by plot, generating a pattern from a figure, presenting an interior with its budget. I use them in my own projects and implement them in other studios through consultancy and courses.",
-    // One short text per tab, in a box two cards wide at the start of its grid.
-    researchText: es
-      ? "Proyectos en los que la pregunta pesa más que el encargo: música convertida en forma, la autoconstrucción de Lima leída con algoritmos, una ciudad hecha con piezas de rascacielos para Copenhague y la imagen sintética como especie."
-      : "Projects where the question weighs more than the brief: music turned into form, Lima's self-built city read through algorithms, a city made of skyscraper parts for Copenhagen, and the synthetic image as a species.",
-    archText: es
-      ? "Vivienda en Lima y Madrid, construida y en proyecto: remodelaciones, un club house y la reforma de un piso. Del levantamiento y la propuesta a los planos de detalle, el mobiliario y la obra."
-      : "Housing in Lima and Madrid, built and unbuilt: refurbishments, a club house and the renovation of a flat. From the survey and the proposal to detail drawings, furniture and the building site.",
-    furnitureText: es
-      ? "Muebles diseñados para fabricarse: piezas de CNC autoensamblables, una mesa plegable para un departamento de 25 m² y una credenza de madera."
-      : "Furniture designed to be made: self-assembling CNC pieces, a folding table for a 25 m² apartment and a wooden credenza.",
-    services: es ? ["Consultoría", "Cursos"] : ["Consultancy", "Courses"],
     feral: {
       title: "Feral Taxonomy",
       note: es ? "La imagen sintética y su circulación automatizada." : "The synthetic image and its automated circulation.",

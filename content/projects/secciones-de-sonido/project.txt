@@ -1,7 +1,7 @@
 Year: 2026
 Category: Audiovisual
 Title: Secciones de Sonido
-Subtitle: un experimento en tres tiempos
+Subtitle: an experiment in three movements
 Collaborators: Mariano Gómez Luque
 
 Audiovisual exhibition piece using Suno AI, Demucs stem separation, and Grasshopper/Rhino to computationally analyze and visualize three musical compositions.

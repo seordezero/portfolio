@@ -14,25 +14,26 @@ export interface PageColors {
 // same 12-color palette (strong + weird: purple, gold, violet, chartreuse…).
 const pairs: [string, string][] = [
   ["#e2231a", "#111110"], // 0  index          red      on near-black
-  ["#f2b705", "#3d1e8a"], // 1  about          gold     on deep violet
-  ["#1b2ed6", "#6f8a00"], // 2  contact        blue     on darker green
-  ["#6a1b9a", "#f2b705"], // 3  secciones      purple   on gold
-  ["#0d8a8a", "#ff4d8d"], // 4  cph            teal     on hot pink
-  ["#f25c05", "#1b2ed6"], // 5  master         orange   on blue
-  ["#0f8a3d", "#f4f1ea"], // 6  algoritmia     green    on off-white
-  ["#ff4d8d", "#0d8a8a"], // 7  la-bienvenida  pink     on teal
-  ["#3d1e8a", "#f25c05"], // 8  jiron          violet   on orange
-  ["#b5d400", "#6a1b9a"], // 9  foldable       chartreuse on purple
+  ["#f4bf11", "#3d1e8a"], // 1  about          gold     on deep violet
+  ["#2a08e7", "#c6ff0a"], // 2  contact        blue     on darker green
+  ["#3d1e8a", "#f4bf11"], // 3  secciones      purple   on gold
+  ["#37e1ae", "#ff4d8d"], // 4  cph            teal     on hot pink
+  ["#ff7700", "#2a08e7"], // 5  master         orange   on blue
+  ["#03771a", "#f4f1ea"], // 6  algoritmia     green    on off-white
+  ["#ff4d8d", "#37e1ae"], // 7  la-bienvenida  pink     on teal
+  ["#3d1e8a", "#ff7700"], // 8  jiron          violet   on orange
+  ["#c6ff0a", "#3d1e8a"], // 9  foldable       chartreuse on purple
   ["#111110", "#e2231a"], // 10 fable          near-black on red
-  ["#f4f1ea", "#0f8a3d"], // 11 workshop       off-white  on green
+  ["#f4f1ea", "#03771a"], // 11 workshop       off-white  on green
 ];
 
+// Black or white, whichever has the higher WCAG contrast on this colour.
+const lum = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
 export function readableInk(hex: string): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  const L = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return L > 0.58 ? "#111110" : "#ffffff";
+  const L = lum(hex);
+  return (1.05) / (L + 0.05) >= (L + 0.05) / (lum("#111110") + 0.05) ? "#ffffff" : "#111110";
 }
 
 export function pageColors(index: number): PageColors {
