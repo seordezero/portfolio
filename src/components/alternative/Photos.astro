@@ -1,31 +1,118 @@
 ---
-// A project's images one under the other, after its text, in the same square. Each shows its 1400 px copy and
-// opens the original in the lightbox (Base.astro reads [data-carousel] .carousel__item).
+// A project's images after its text, in the same square. Each shows its 1400 px copy (never past its own resolution)
+// and opens the original in the lightbox (Base.astro reads [data-carousel] .carousel__item).
+// `free` (architecture and furniture): a 12-column page where images take different sizes and places, a large one
+// first, then wide, medium, small and offset pairs, picked per project from its slug so every page differs but
+// stays the same on each visit. Otherwise one under the other.
+import { existsSync } from "node:fs";
+import sharp from "sharp";
 import { sized } from "./site";
 
 interface Img { file: string; type?: "image" | "video"; title?: string; desc?: string; poster?: string; href?: string }
-interface Props { slug: string; images: Img[]; alt?: string; base?: string }
-const { slug, images, alt = "", base } = Astro.props;
+interface Props { slug: string; images: Img[]; alt?: string; base?: string; free?: boolean; pairFirst?: boolean; order?: number[]; notes?: [number, string][] }
+const { slug, alt = "", base, free = false, pairFirst = false, order, notes = [] } = Astro.props;
+// The page's order (drawings first, for instance); notes are tied to an image of the list and follow it.
+const seq = order ?? Astro.props.images.map((_, i) => i);
+const images = seq.map((k) => Astro.props.images[k]);
+const noteAt = new Map(notes.map(([k, text]) => [seq.indexOf(k), text]));
 const dir = base ?? `/images/${slug}/full/`;
+const size = async (src: string) => {
+  const f = "public" + src;
+  if (!existsSync(f)) return null;
+  const m = await sharp(f).metadata();
+  const w = Math.min(m.width ?? 0, 1400);
+  return w ? { w, h: Math.round(((m.height ?? 0) * w) / (m.width ?? 1)) } : null;
+};
+const dims = await Promise.all(images.map((im) => size(dir + (im.poster || im.file))));
+
+// Placement: grid column start/span and row, plus how the image sits in its cell.
+type Spot = { c: number; s: number; r: number; j: "start" | "end"; a: "start" | "end" };
+let seed = [...slug].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+const pick = <T,>(xs: T[]) => xs[Math.floor(rnd() * xs.length)];
+const tall = (i: number) => !!dims[i] && dims[i]!.h > dims[i]!.w * 0.87; // square counts as tall: a 12-column square is a wall
+const span = (i: number, land: number, port: number) => (tall(i) ? port : land);
+const spots: Spot[] = [];
+const noteSpots = new Map<number, Spot>(); // position of the image a note goes with -> the note's cell
+if (free) {
+  let i = 0, row = 1, last = "", prevC = 0;
+  const put = (k: number, c: number, s: number, j: Spot["j"] = "start", a: Spot["a"] = "start") => (spots[k] = { c, s, r: row, j, a });
+  // pairFirst: the first two side by side, same width, sitting on one line (a drawing and what it explains).
+  // A note with an image of the pair takes its own line above it.
+  if (pairFirst && images.length > 1) {
+    for (const k of [0, 1]) if (noteAt.has(k)) { noteSpots.set(k, { c: 1, s: 4, r: row, j: "start", a: "end" }); row++; }
+    put(0, 1, 6, "start", "end"); put(1, 7, 6, "end", "end"); prevC = 1; i = 2; row++;
+  }
+  else if (images.length) { const s = span(0, 12, 7); put(0, tall(0) ? pick([1, 6]) : 1, s); prevC = spots[0].c; i = 1; row++; }
+  while (i < images.length) {
+    // A note always takes the same place: the first four columns, with its image beside it on the right.
+    if (noteAt.has(i)) {
+      const s = span(i, pick([6, 7, 8]), 5);
+      noteSpots.set(i, { c: 1, s: 4, r: row, j: "start", a: "start" });
+      put(i, 13 - s, s, "end", "start");
+      prevC = 13 - s; last = "note"; i++; row++;
+      continue;
+    }
+    const moves = ["wide", "medium", "small", ...(i + 1 < images.length && !noteAt.has(i + 1) ? ["pair", "pair"] : [])].filter((m) => m !== last);
+    const m = pick(moves); last = m;
+    if (m === "pair") {
+      let a = span(i, pick([7, 6]), 4), b = Math.min(span(i + 1, pick([5, 4]), 4), 11 - a);
+      const flip = rnd() < 0.5;
+      put(flip ? i + 1 : i, 1, flip ? b : a, "start", "start");
+      put(flip ? i : i + 1, 13 - (flip ? a : b), flip ? a : b, "end", "end");
+      prevC = 1;
+      i += 2;
+    } else {
+      const s = m === "wide" ? span(i, 10, 5) : m === "medium" ? span(i, 7, 4) : span(i, 5, 3);
+      const cs = [...new Set([1, 13 - s, Math.floor((12 - s) / 2) + 1, Math.min(13 - s, 3)])].filter((c) => c !== prevC); // never stack on the last one's edge
+      const c = pick(cs.length ? cs : [1]);
+      put(i, c, s, c + s - 1 === 12 ? "end" : "start");
+      prevC = c;
+      i++;
+    }
+    row++;
+  }
+}
 ---
 
-<div class="photos" data-carousel>
-  {images.map((im, i) => {
+<div class:list={["photos", { "photos--free": free }]} data-carousel>
+  {images.map((im, i) => [
+    noteAt.has(i) && (() => { const n = noteSpots.get(i); return <p class="photos__note" style={n ? `--c:${n.c} / span ${n.s};--r:${n.r};--a:${n.a};` : undefined}>{noteAt.get(i)}</p>; })(),
+    (() => {
     const video = im.type === "video" || !!im.href;
     const label = `${alt} — ${i + 1}`;
+    const sp = spots[i];
+    const place = sp ? `--c:${sp.c} / span ${sp.s};--r:${sp.r};--j:${sp.j};--a:${sp.a};--k:${sp.s < 6 ? 72 : 100}%;` : "";
     return (
-      <a class="carousel__item photos__item" href={im.href || dir + im.file} data-lightbox data-type={video ? "video" : "image"}
-        data-alt={label} data-title={im.title || `Plate ${String(i + 1).padStart(2, "0")}`} data-desc={im.desc || ""} aria-label={label}>
-        <img src={sized(dir + (im.poster || im.file), 1400)} alt={label} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+      <a class="carousel__item photos__item" href={im.href || sized(dir + im.file, 2000)} data-lightbox data-type={video ? "video" : "image"}
+        data-alt={label} data-title={im.title || `Plate ${String(i + 1).padStart(2, "0")}`} data-desc={im.desc || ""} aria-label={label}
+        style={place || undefined}>
+        <img src={sized(dir + (im.poster || im.file), 1400)} width={dims[i]?.w} height={dims[i]?.h} style={dims[i] ? `max-width:${dims[i]!.w}px` : undefined} alt={label} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
         {video && <span class="carousel__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>}
       </a>
     );
-  })}
+  })()])}
 </div>
 
 <style>
   .photos { display: flex; flex-direction: column; gap: var(--sq-margin, 1.5rem); margin-top: 2.5em; }
   .photos__item { position: relative; display: block; }
-  .photos__item img { display: block; width: 100%; height: auto; }
+  .photos__item img { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: fill; } /* global .carousel__item img crops square */
+  .photos__item:has(img) { width: fit-content; max-width: 100%; }
   .photos .carousel__play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; }
+
+  .photos--free { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1rem; row-gap: clamp(2rem, 7vh, 6rem); margin-top: 4em; }
+  /* The cell sets the size; the picture keeps its own cap and leans to the cell's side. */
+  .photos--free .photos__item:has(img) { grid-column: var(--c); grid-row: var(--r); align-self: var(--a); width: 100%; display: flex; justify-content: var(--j); }
+  .photos--free .photos__item img { width: 100%; }
+  /* The text between the images: always the first four columns, beside the image it speaks about. */
+  .photos__note { margin: 0; font-family: var(--font-serif); font-size: 1.25em; line-height: 1.7; text-wrap: pretty; max-width: 26rem; }
+  .photos--free .photos__note { grid-column: var(--c); grid-row: var(--r); align-self: var(--a, start); padding-top: 0.2rem; }
+  .photos:not(.photos--free) .photos__note { max-width: 46rem; }
+  /* Phone: one column, sizes alternate and sides swap, so the rhythm stays. */
+  @media (max-width: 640px) {
+    .photos--free { display: flex; flex-direction: column; row-gap: 2.5rem; }
+    .photos--free .photos__item:has(img) { width: var(--k); align-self: var(--j); }
+    .photos--free .photos__item:first-child { width: 100%; }
+  }
 </style>

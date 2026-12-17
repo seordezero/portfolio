@@ -21,7 +21,7 @@ const rows = [
       {rows.map((x, i) => (
         <li>
           <a class="card" href={x.href} {...(x.href.startsWith("http") && { target: "_blank", rel: "noopener" })}>
-            <span class="card__img"><img src={x.img} alt="" loading="lazy" /><span class="card__cap">
+            <span class="card__img"><img src={x.img} alt="" /><span class="card__cap">
             <span class="card__n">R {String(i + 1).padStart(2, "0")}</span>
             <span class="card__t">{x.title}</span>
             <span class="card__s">{x.sub}</span>

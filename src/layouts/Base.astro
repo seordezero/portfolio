@@ -82,6 +82,14 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
     />
 
     <title>{title}</title>
+    <link rel="expect" href="#fx-ready" blocking="render" />
+    <style is:inline>
+      @view-transition { navigation: auto; }
+      ::view-transition-old(root) { animation: fx-hold 1.2s step-end; }
+      ::view-transition-new(root) { animation: fx-hold-new 1.2s step-end; }
+      @keyframes fx-hold { from, to { opacity: 1; } }
+      @keyframes fx-hold-new { from, to { opacity: 0; } }
+    </style>
   </head>
   <body class={inkClass} style={`--paper:${square};--backdrop:${backdrop};--ink:${ink};--ink-corner:${inkBackdrop};`}>
     <canvas id="fx"></canvas>
@@ -173,6 +181,39 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
       )}
     </div>
     <script is:inline>
+      // Between pages. Tab to tab the thumbnails simply cut to the new ones, with no empty frame: the browser keeps
+      // the old page on screen (a cross-document view transition) until the new page's thumbnails are decoded, then
+      // lets go at once. Opening a project: a quick fade. Every tab's covers are fetched once, when the browser is
+      // idle, so they are usually decoded already.
+      (function () {
+        var html = document.documentElement;
+        var list = document.getElementById("all-covers");
+        if (list) (window.requestIdleCallback || setTimeout)(function () { JSON.parse(list.textContent).forEach(function (u) { new Image().src = u; }); });
+
+        var hold = null;
+        addEventListener("pagereveal", function (e) {
+          var vt = e.viewTransition; if (!vt) return;
+          [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (p) { p && p.catch(function () {}); }); // a skipped one rejects
+          if (!hold) vt.skipTransition(); else hold.then(function () { vt.skipTransition(); });
+        });
+        addEventListener("pageswap", function (e) { var vt = e.viewTransition; if (vt) [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (p) { p && p.catch(function () {}); }); });
+        var from = null;
+        try { from = sessionStorage.getItem("fxPath"); } catch (e) {}
+        if (!from || from === location.pathname) return;
+
+        var cards = [].slice.call(document.querySelectorAll(".cards .card__img img"));
+        if (cards.length) {
+          html.classList.add("noise-cards"); // the page morph then leaves these contents as they are: no fade
+          hold = Promise.race([Promise.all(cards.map(function (i) { return i.decode().catch(function () {}); })), new Promise(function (ok) { setTimeout(ok, 900); })]);
+        } else if (document.querySelector(".square--single .back-btn")) {
+          html.classList.add("noise-page"); // opening a project: no morph, a quick fade
+          var fr = document.querySelector(".frame");
+          if (fr) fr.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: "cubic-bezier(0.2, 0, 0.2, 1)" });
+        }
+      })();
+    </script>
+    <i id="fx-ready" hidden></i>
+    <script is:inline>
       // Page to page, the squares morph: each page leaves its squares' boxes and colours, and the next one draws
       // plain boxes that move from those into its own (square <-> rectangle; one <-> two, which split or join along
       // the pair's axis: side by side on a computer, stacked on a phone). Then the real squares show and their
@@ -189,6 +230,7 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
         } catch (e) {}
         var next = sq.map(box), delay = 0;
         if (!next.length) return;
+        if (html.classList.contains("noise-page")) { html.classList.remove("shaping"); return; }
         if (!prev && fresh && document.querySelector(".opened")) {
           var r = next[0], s = Math.min(r.w, r.h); // first visit: the square appears, then opens
           prev = [{ x: r.x + (r.w - s) / 2, y: r.y + (r.h - s) / 2, w: s, h: s, c: r.c }];
@@ -196,7 +238,8 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
         }
         var reveal = function () {
           html.classList.remove("shaping");
-          sq.forEach(function (e) { [].forEach.call(e.children, function (k) { k.animate && k.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "ease" }); }); });
+          if (html.classList.contains("noise-cards")) return; // the thumbnails dissolve in instead
+          sq.forEach(function (e) { [].forEach.call(e.children, function (k) { k.animate && k.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: "cubic-bezier(0.3, 0, 0.2, 1)" }); }); });
         };
         // Into a project the two squares are simply there. Out of one, only into a square page: the two squares
         // keep their size and slide together into one; into an open rectangle, nothing.
@@ -215,7 +258,8 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
           g.className = "shape-ghost";
           document.body.appendChild(g);
           var k = function (b) { return { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px", backgroundColor: b.c }; };
-          p = { x: p.x, y: p.y, w: p.w, h: p.h, c: n.c }; // one colour throughout: the next square's, so joining squares never show two papers
+          // One box changes colour as it moves; two joining boxes take the next colour at once, so they never show two papers.
+          p = { x: p.x, y: p.y, w: p.w, h: p.h, c: prev.length === 1 && p.c ? p.c : n.c };
           var a = g.animate([k(p), k(n)], { duration: dur, delay: delay, easing: "cubic-bezier(0.7, 0, 0.2, 1)", fill: "both" });
           a.onfinish = function () { if (--left === 0) { reveal(); document.querySelectorAll(".shape-ghost").forEach(function (x) { x.remove(); }); } };
         });
@@ -225,9 +269,9 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
     <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
       <figure class="lightbox__figure">
         <div class="lightbox__imgwrap">
-          <img src="" alt="" />
+          <img alt="" />
           <video class="lightbox__video" controls playsinline preload="metadata" style="display:none"></video>
-          <iframe class="lightbox__yt" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="display:none"></iframe>
+          <iframe class="lightbox__yt" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" style="display:none"></iframe>
         </div>
       </figure>
     </div>
@@ -411,7 +455,6 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
         // Snapshot canvas cells just before the page is hidden so the next
         // page (or this page on back/forward) can continue the dissolve.
         window.addEventListener("pagehide", saveSnapshot);
-        window.addEventListener("beforeunload", saveSnapshot);
 
         // Back/forward cache restore: scripts don't re-run, so re-kick here.
         window.addEventListener("pageshow", (e) => {
@@ -495,7 +538,7 @@ const inkClass = ink === "#ffffff" ? "ink-light" : "ink-dark";
           stopVideo();
           box.classList.remove("is-open");
           box.setAttribute("aria-hidden", "true");
-          img.src = "";
+          img.removeAttribute("src");
         };
         const move = (d) => {
           if (!items.length) return;

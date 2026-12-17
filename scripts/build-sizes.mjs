@@ -1,12 +1,12 @@
 // Smaller copies of every site image, so pages load the size they show and not the original.
 // public/<path>.jpg -> public/sized/<width>/<path>.webp, at 640 px (grid thumbnails) and 1400 px (project pages).
-// The lightbox keeps the original. Only missing or outdated copies are made, so a second run is quick.
+// The lightbox opens the 2000 px copy, never the multi-MB original. Only missing or outdated copies are made, so a second run is quick.
 import sharp from "sharp";
 import { readdirSync, statSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 
 const roots = ["public/alternative/projects", "public/alternative/feral", "public/images"];
-const widths = [640, 1400];
+const widths = [640, 1400, 2000];
 const files = [];
 const walk = (d) => {
   if (!existsSync(d)) return;

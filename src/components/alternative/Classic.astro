@@ -3,7 +3,8 @@
 // Every /alternative page goes through here: the square is the page.
 import Base from "../../layouts/Base.astro";
 import { pageColors } from "../../data/colors";
-import { t as text, routes, tabs, type Lang, type Tab } from "./site";
+import { t as text, routes, tabs, work, feralImages, sized, type Lang, type Tab } from "./site";
+import { cover } from "./cover";
 
 interface Props {
   lang: Lang; title?: string; otherHref: string; current?: Tab; colorIndex: number;
@@ -14,6 +15,8 @@ const t = text(lang);
 const r = routes(lang);
 const c = pageColors(colorIndex);
 const nav = tabs.map((k) => ({ href: r.tab(k), label: t.nav[k], current: current === k }));
+// Every tab's covers, fetched once when the browser is idle (Base.astro), so a tab never waits for its thumbnails.
+const covers = [...work.builtArch, ...work.unbuiltArch, ...work.furniture, ...work.research, ...work.tools].map(cover).concat(sized(feralImages[0], 640));
 const langs = lang === "es" ? [["ES", null], ["EN", otherHref]] : [["ES", otherHref], ["EN", null]];
 ---
 
@@ -28,6 +31,7 @@ const langs = lang === "es" ? [["ES", null], ["EN", otherHref]] : [["ES", otherH
     </div>
   </Fragment>
   <slot />
+  <script type="application/json" id="all-covers" set:html={JSON.stringify(covers)} />
   <script is:inline>
     // Card grids: square cells with the same margin all round, top and bottom as on the sides. Computer: 4 x 2 in
     // view. Phone: 2 a row, as many rows as fit. The rectangle shrinks to hug the cells; further rows scroll inside.
@@ -78,9 +82,16 @@ const langs = lang === "es" ? [["ES", null], ["EN", otherHref]] : [["ES", otherH
   .square--single { width: var(--S); }
   .square--content, .square--gallery { width: min(calc(var(--vw, 100vw) * 0.42), calc(var(--vh, 100dvh) - 2 * var(--clear))); }
 
-  /* Project pages: one white square; the text and then the images scroll inside, below the back button. */
-  .square--single:has(.back-btn) .square__scroll { top: calc(var(--sq-margin) * 2 + 2.7rem); }
+  /* Project pages: the whole page is the project. Only the menu stays above, the back button under it on the left;
+     the text and then the images scroll inside. */
+  :root { --page-top: 64px; --page-side: 20px; }
+  .frame:has(.square--single .back-btn) { padding: 0; }
+  .square--single:has(.back-btn) { position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; }
+  .square--single .back-btn { top: var(--page-top); left: var(--page-side); }
+  .square--single:has(.back-btn) .square__scroll { inset: calc(var(--page-top) + 2.4rem + 1.5rem) var(--page-side) 56px; }
   .square--single:has(.back-btn) .square__scroll > main { height: auto; }
+  .square--single .project { max-width: none; margin: 0; } /* the pictures run almost to the page's edges */
+  .square--single .project > :not(.photos) { max-width: 46rem; }
   /* Tab pages: the square opens into the whole field between the bands. Everything inside is sized to fit,
      never to scroll. The move from page to page is the morph in Base.astro. */
   .square--single:has(.opened) {
@@ -143,8 +154,8 @@ const langs = lang === "es" ? [["ES", null], ["EN", otherHref]] : [["ES", otherH
        fill the same field as the rectangle (so they split from it and join into it vertically). */
     .square--content, .square--gallery { aspect-ratio: auto; width: calc(100vw - 2 * var(--side)); height: calc((100dvh - 2 * var(--clear) - 24px) / 2); }
     .squares { justify-content: center; gap: 24px; }
-    /* Phone: the project square is the same rectangle as the open tabs. */
-    .square--single:has(.back-btn) { aspect-ratio: auto; width: calc(100vw - 2 * var(--side)); height: calc(100dvh - 2 * var(--clear)); }
+    :root { --page-top: 84px; --page-side: 12px; }
+    .square--single:has(.back-btn) .square__scroll { bottom: 72px; }
     .card__s { display: none; }
     .card__t { font-size: 0.72rem; }
     .opened { gap: 0.7rem; }

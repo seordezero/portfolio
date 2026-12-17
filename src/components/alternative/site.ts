@@ -125,21 +125,21 @@ export const extras: Extra[] = [
       { type: "p", text: "Los cajones esconden controles y equipos, las repisas guardan objetos con valor simbólico y una base larga recorre el muro para libros de gran formato, macetas, lámparas o equipos de sonido." },
     ],
   }),
-  extra("mesa-noche-escandon", 2, {
+  extra("mesa-noche-escandon", 5, {
     title: "Mesa de noche", subtitle: "para Valeria Escandón", year: 2020, category: "Design",
     body: [
       { type: "p", text: "Mesa de noche de 55 × 40 × 77 cm en triplay de 18 mm cortado en CNC: veintidós piezas que se arman por encastre, sin tornillos." },
       { type: "p", text: "Un cuerpo de laterales, fondo, base y tapa, dos cajones con sus correderas de madera y una repisa alta. La axonometría explotada muestra cada pieza en el orden en que se monta." },
     ],
   }),
-  extra("mesa-l-danelle", 8, {
+  extra("mesa-l-danelle", 5, {
     title: "Mesa para un taller de cerámica", subtitle: "para Danelle", year: 2020, category: "Design",
     body: [
       { type: "p", text: "Mesa de trabajo para un taller de cerámica, en cachimbo rosa, madera peruana, con acabado mate de aceite Rubio Monocoat. Cada tramo mide 2,40 × 0,625 m y se arma en L contra dos muros." },
       { type: "p", text: "Tres pórticos de patas dobles, atados abajo por largueros, sostienen un tablero de cinco listones; todo se une con tornillos Spax. Diseño, planos, presupuesto y fabricación." },
     ],
   }),
-  extra("credenza-goz", 5, {
+  extra("credenza-goz", 6, {
     title: "Credenza GOZ", subtitle: "mueble de madera", year: 2026, category: "Design",
     body: [{ type: "p", text: "Credenza de madera diseñada para mi padre: fotos de estudio y planos de fabricación." }],
   }),
@@ -189,7 +189,7 @@ const owned = [withVideos(own("la-bienvenida", 1), 2)];
 export const allProjects: Project[] = [...projects.filter((p) => !owned.some((o) => o.slug === p.slug)), ...extras, ...owned, ...toolProjects];
 export const imageBase = (p: Project) => (p as Extra).base ?? `/images/${p.slug}/full/`;
 // The smaller copy scripts/build-sizes.mjs makes of an image (640 px for grids, 1400 px for project pages).
-export const sized = (src: string, w: 640 | 1400) => (/\.(jpe?g|png|webp)$/i.test(src) ? `/sized/${w}${src.replace(/\.\w+$/, ".webp")}` : src);
+export const sized = (src: string, w: 640 | 1400 | 2000) => (/\.(jpe?g|png|webp)$/i.test(src) ? `/sized/${w}${src.replace(/\.\w+$/, ".webp")}` : src);
 
 // English text for the projects written here in Spanish. Proper names keep their title (title null).
 type EnText = { title?: string; subtitle: string; body: Project["body"] };
@@ -289,7 +289,6 @@ export const t = (lang: Lang) => {
       text: es
         ? "Para proyectos, consultoría o cursos, escriba a"
         : "For projects, consultancy or courses, write to",
-      based: es ? "Madrid · también en remoto" : "Madrid · also remote",
       links: [
         ["LinkedIn", "https://www.linkedin.com/in/sebasti%C3%A1n-ortiz-de-zevallos-rodrigo-87b0211ba/"],
         ["GitHub", "https://github.com/seordezero"],
@@ -302,5 +301,5 @@ export const t = (lang: Lang) => {
   };
 };
 
-// Feral Taxonomy images, in reading order for its page.
-export const feralImages = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `/alternative/feral/${String(n).padStart(2, "0")}.jpg`);
+// Feral Taxonomy: every image published on @feral_taxonomy so far (Pongo posts excluded), newest first.
+export const feralImages = Array.from({ length: 46 }, (_, i) => i + 1).map((n) => `/alternative/feral/${String(n).padStart(2, "0")}.jpg`);

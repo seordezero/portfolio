@@ -1,26 +1,64 @@
 ---
-// Feral Taxonomy: the abstract, then the series, in one white square.
+// Feral Taxonomy: its own page, unlike the others. A dark field whose ground is the archive itself (the published
+// images, blurred into a slow drift of colour), the abstract centred, the account in large type, then every image
+// published so far as a gallery, newest first. Each opens in the lightbox (Base.astro reads [data-carousel]).
 import Classic from "./Classic.astro";
-import Photos from "./Photos.astro";
-import { t as text, routes, feralImages, type Lang } from "./site";
+import { t as text, routes, feralImages, sized, type Lang } from "./site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = text(lang);
 const r = routes(lang);
 const total = String(feralImages.length).padStart(2, "0");
-const images = feralImages.map((src, i) => ({ file: src.split("/").pop()!, title: `FT ${String(i + 1).padStart(2, "0")} / ${total}` }));
+const ground = feralImages.slice(0, 16).map((src) => sized(src, 640));
 ---
 
-<Classic lang={lang} title={t.feral.title} otherHref={routes(t.other.lang).feral} current="research" colorIndex={10} square="#ffffff" ink="#111110" back={r.tab("research")}>
-  <article class="project">
-    <div class="project__year">{t.nav.research}</div>
-    <h1 class="project__title">{t.feral.title}</h1>
-    <div class="project__body"><p>{t.feral.abstract}</p></div>
-    <div class="collab">
-      <p class="collab__label">Instagram</p>
-      <p class="collab__names"><a href={t.feral.url} target="_blank" rel="noopener noreferrer">@feral_taxonomy</a></p>
+<Classic lang={lang} title={t.feral.title} otherHref={routes(t.other.lang).feral} current="research" colorIndex={10} square="#0c0d0b" ink="#ece7dc" backdrop="#0c0d0b" back={r.tab("research")}>
+  <div class="feral-ground" aria-hidden="true">
+    {ground.map((src) => <span style={`background-image:url(${src})`} />)}
+  </div>
+  <article class="project feral">
+    <header class="feral__head">
+      <div class="project__year">{t.nav.research} · {lang === "es" ? "desde 2026" : "since 2026"}</div>
+      <h1 class="project__title">{t.feral.title}</h1>
+      <p class="feral__abstract">{t.feral.abstract}</p>
+      <a class="feral__ig" href={t.feral.url} target="_blank" rel="noopener noreferrer">@feral_taxonomy</a>
+      <p class="feral__count">{total} {lang === "es" ? "especímenes publicados" : "specimens published"}</p>
+    </header>
+    <div class="feral__grid" data-carousel>
+      {feralImages.map((src, i) => {
+        const n = `FT ${String(feralImages.length - i).padStart(2, "0")}`;
+        return (
+          <a class="carousel__item feral__item" href={sized(src, 2000)} data-lightbox data-type="image" data-alt={`${t.feral.title} — ${n}`} data-title={n} data-desc="" aria-label={n}>
+            <img src={sized(src, 640)} alt={`${t.feral.title} — ${n}`} loading={i < 8 ? "eager" : "lazy"} decoding="async" />
+            <span class="feral__n">{n}</span>
+          </a>
+        );
+      })}
     </div>
-    <Photos slug="feral-taxonomy" images={images} alt={t.feral.title} base="/alternative/feral/" />
   </article>
 </Classic>
+
+<style>
+  /* The ground: the archive itself, enlarged past legibility and dimmed, drifting very slowly. */
+  .feral-ground { position: fixed; inset: -10%; z-index: 0; display: grid; grid-template-columns: repeat(4, 1fr); pointer-events: none;
+    filter: blur(60px) saturate(1.4); opacity: 0.38; animation: feral-drift 90s ease-in-out infinite alternate; }
+  .feral-ground span { background-size: cover; background-position: center; }
+  @keyframes feral-drift { to { transform: translate3d(-4%, -6%, 0) rotate(2deg) scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { .feral-ground { animation: none; } }
+
+  .feral { position: relative; z-index: 1; }
+  .feral__head { max-width: 46rem !important; margin: 6vh auto 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.4rem; }
+  .feral__head .project__title { margin: 0; }
+  .feral__abstract { font-size: 1.02rem; line-height: 1.6; text-wrap: pretty; }
+  .feral__ig { font-family: var(--font-display); text-transform: uppercase; font-size: clamp(2.2rem, 7.5vw, 6.5rem); line-height: 0.95; letter-spacing: -0.02em;
+    color: inherit; text-decoration: none; margin-top: 2rem; overflow-wrap: anywhere; }
+  .feral__ig:hover { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.12em; opacity: 1; }
+  .feral__count { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; }
+
+  .feral__grid { max-width: none !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 45%), 1fr)); gap: 0.75rem; margin: 10vh 0 4rem; }
+  .feral__item { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #1a1b18; }
+  .feral__item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+  .feral__item:hover img { transform: scale(1.04); }
+  .feral__n { position: absolute; left: 0.6rem; bottom: 0.5rem; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; color: #fff; mix-blend-mode: difference; }
+</style>
