@@ -1,5 +1,5 @@
 ---
-// Architecture: the square opens onto one even grid of every project; built / unbuilt is a filter, not a division.
+// Architecture: the square opens onto one even grid of every project, newest first.
 import Classic from "./Classic.astro";
 import { t as text, routes, work, loc, type Lang } from "./site";
 import { cover } from "./cover";
@@ -8,30 +8,15 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = text(lang);
 const r = routes(lang);
-const s = t.sections;
-const list = [
-  ...work.builtArch.map((p) => ({ p, g: "built" })),
-  ...work.unbuiltArch.map((p) => ({ p, g: "unbuilt" })),
-].sort((a, b) => b.p.year - a.p.year);
-const filters = [
-  ["all", lang === "es" ? "Todo" : "All", list.length],
-  ["built", s.built, work.builtArch.length],
-  ["unbuilt", s.unbuilt, work.unbuiltArch.length],
-] as const;
+const list = [...work.builtArch, ...work.unbuiltArch].sort((a, b) => b.year - a.year);
 ---
 
 <Classic lang={lang} title={t.nav.arch} otherHref={routes(t.other.lang).tab("arch")} current="arch" colorIndex={11}>
-  <div class="opened arch">
+  <div class="opened">
     <h1 class="sr-only">{t.nav.arch}</h1>
-    <fieldset class="info__top filter">
-      <legend class="sr-only">{lang === "es" ? "Filtrar" : "Filter"}</legend>
-      {filters.map(([id, label, count], i) => (
-        <label><input type="radio" name="f" value={id} checked={i === 0} /> {label} · {count}</label>
-      ))}
-    </fieldset>
     <ul class="cards">
-      {list.map(({ p, g }, i) => (
-        <li data-g={g}>
+      {list.map((p, i) => (
+        <li>
           <a class="card" href={r.project(p.slug)}>
             <span class="card__img"><img src={cover(p)} alt="" loading="lazy" /><span class="card__cap">
             <span class="card__n">A {String(i + 1).padStart(2, "0")}</span>
@@ -44,12 +29,3 @@ const filters = [
   </div>
 </Classic>
 
-<style>
-  .filter { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
-  .filter label { cursor: pointer; }
-  .filter label:has(:checked) { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
-  .filter label:has(:focus-visible) { outline: 1px solid currentColor; outline-offset: 3px; }
-  .filter input { position: absolute; opacity: 0; pointer-events: none; }
-  .arch:has([value="built"]:checked) li[data-g="unbuilt"],
-  .arch:has([value="unbuilt"]:checked) li[data-g="built"] { display: none; }
-</style>

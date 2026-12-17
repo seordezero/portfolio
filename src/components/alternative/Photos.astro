@@ -1,0 +1,31 @@
+---
+// A project's images one under the other, after its text, in the same square. Each shows its 1400 px copy and
+// opens the original in the lightbox (Base.astro reads [data-carousel] .carousel__item).
+import { sized } from "./site";
+
+interface Img { file: string; type?: "image" | "video"; title?: string; desc?: string; poster?: string; href?: string }
+interface Props { slug: string; images: Img[]; alt?: string; base?: string }
+const { slug, images, alt = "", base } = Astro.props;
+const dir = base ?? `/images/${slug}/full/`;
+---
+
+<div class="photos" data-carousel>
+  {images.map((im, i) => {
+    const video = im.type === "video" || !!im.href;
+    const label = `${alt} — ${i + 1}`;
+    return (
+      <a class="carousel__item photos__item" href={im.href || dir + im.file} data-lightbox data-type={video ? "video" : "image"}
+        data-alt={label} data-title={im.title || `Plate ${String(i + 1).padStart(2, "0")}`} data-desc={im.desc || ""} aria-label={label}>
+        <img src={sized(dir + (im.poster || im.file), 1400)} alt={label} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+        {video && <span class="carousel__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>}
+      </a>
+    );
+  })}
+</div>
+
+<style>
+  .photos { display: flex; flex-direction: column; gap: var(--sq-margin, 1.5rem); margin-top: 2.5em; }
+  .photos__item { position: relative; display: block; }
+  .photos__item img { display: block; width: 100%; height: auto; }
+  .photos .carousel__play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; }
+</style>

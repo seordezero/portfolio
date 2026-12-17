@@ -12,7 +12,6 @@ const r = routes(lang);
 
 <Classic lang={lang} title={t.nav.tools} otherHref={routes(t.other.lang).tab("tools")} current="tools" colorIndex={4}>
   <div class="opened tools">
-    <div class="info__top">{t.nav.tools} · {work.tools.length}</div>
     <h1 class="sr-only">{t.nav.tools}</h1>
     <ol class="cards">
       {work.tools.map((p, i) => (

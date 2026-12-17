@@ -188,6 +188,8 @@ const own = (slug: string, n: number) => {
 const owned = [withVideos(own("la-bienvenida", 1), 2)];
 export const allProjects: Project[] = [...projects.filter((p) => !owned.some((o) => o.slug === p.slug)), ...extras, ...owned, ...toolProjects];
 export const imageBase = (p: Project) => (p as Extra).base ?? `/images/${p.slug}/full/`;
+// The smaller copy scripts/build-sizes.mjs makes of an image (640 px for grids, 1400 px for project pages).
+export const sized = (src: string, w: 640 | 1400) => (/\.(jpe?g|png|webp)$/i.test(src) ? `/sized/${w}${src.replace(/\.\w+$/, ".webp")}` : src);
 
 // English text for the projects written here in Spanish. Proper names keep their title (title null).
 type EnText = { title?: string; subtitle: string; body: Project["body"] };

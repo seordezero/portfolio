@@ -1,5 +1,5 @@
 import type { Project } from "../../data/projects";
-import { imageBase } from "./site";
+import { imageBase, sized } from "./site";
 
 // Covers chosen for /alternative only; the original site keeps its own.
 const own: Record<string, string> = {
@@ -11,4 +11,4 @@ const own: Record<string, string> = {
 };
 
 export const cover = (p: Project) =>
-  own[p.slug] ?? imageBase(p) + (p.images[(p.cover ?? 1) - 1] ?? p.images[0]).file;
+  sized(own[p.slug] ?? imageBase(p) + (p.images[(p.cover ?? 1) - 1] ?? p.images[0]).file, 640);

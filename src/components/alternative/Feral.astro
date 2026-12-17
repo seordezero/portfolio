@@ -1,7 +1,7 @@
 ---
-// Feral Taxonomy: the abstract in one square, the series in the gallery square beside it.
+// Feral Taxonomy: the abstract, then the series, in one white square.
 import Classic from "./Classic.astro";
-import Gallery from "../Gallery.astro";
+import Photos from "./Photos.astro";
 import { t as text, routes, feralImages, type Lang } from "./site";
 
 interface Props { lang: Lang }
@@ -12,7 +12,7 @@ const total = String(feralImages.length).padStart(2, "0");
 const images = feralImages.map((src, i) => ({ file: src.split("/").pop()!, title: `FT ${String(i + 1).padStart(2, "0")} / ${total}` }));
 ---
 
-<Classic lang={lang} title={t.feral.title} otherHref={routes(t.other.lang).feral} current="research" colorIndex={10} split back={r.tab("research")}>
+<Classic lang={lang} title={t.feral.title} otherHref={routes(t.other.lang).feral} current="research" colorIndex={10} square="#ffffff" ink="#111110" back={r.tab("research")}>
   <article class="project">
     <div class="project__year">{t.nav.research}</div>
     <h1 class="project__title">{t.feral.title}</h1>
@@ -21,6 +21,6 @@ const images = feralImages.map((src, i) => ({ file: src.split("/").pop()!, title
       <p class="collab__label">Instagram</p>
       <p class="collab__names"><a href={t.feral.url} target="_blank" rel="noopener noreferrer">@feral_taxonomy</a></p>
     </div>
+    <Photos slug="feral-taxonomy" images={images} alt={t.feral.title} base="/alternative/feral/" />
   </article>
-  <Gallery slot="gallery" slug="feral-taxonomy" images={images} alt={t.feral.title} base="/alternative/feral/" />
 </Classic>
