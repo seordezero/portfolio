@@ -53,7 +53,7 @@ export const extras: Extra[] = [
   }),
   extra("remodelacion-varea", 3, {
     title: "Remodelación Varea", subtitle: "departamento, Barranco, Lima", year: 2021, category: "Architecture", collaborators: ["Carolina Rivera"],
-    body: [{ type: "p", text: "Remodelación de un departamento en Barranco: distribución, mobiliario a medida y planos de detalle." }],
+    body: [{ type: "p", text: "Remodelación de un departamento para Airbnb en el corazón de Barranco: distribución, mobiliario a medida y planos de detalle." }],
   }),
   { ...extra("goya-58", 5, {
     title: "Reforma Goya 58", subtitle: "vivienda, Madrid", year: 2026, category: "Architecture",
@@ -195,7 +195,7 @@ export const sized = (src: string, w: 640 | 1400 | 2000) => (/\.(jpe?g|png|webp)
 type EnText = { title?: string; subtitle: string; body: Project["body"] };
 const enText: Record<string, EnText> = {
   "playa-del-sol": {"title": "Playa del Sol House", "subtitle": "renovation of a beach house, Asia, Lima", "body": [{"type": "p", "text": "Renovation of a beach house, from the 3D survey to the finished work: design proposal, furniture and landscaping, architectural and detail drawings."}, {"type": "p", "text": "The work covers the entrance structure, laundry, home office, living rooms, guest bedroom, stair, kitchen, dining room, terrace, pool and roof terrace, with its furniture and its roof."}]},
-  "remodelacion-varea": {"title": "Varea Renovation", "subtitle": "apartment, Barranco, Lima", "body": [{"type": "p", "text": "Renovation of an apartment in Barranco: layout, custom furniture and detail drawings."}]},
+  "remodelacion-varea": {"title": "Varea Renovation", "subtitle": "apartment, Barranco, Lima", "body": [{"type": "p", "text": "Renovation of an Airbnb apartment in the heart of Barranco: layout, custom furniture and detail drawings."}]},
   "goya-58": {"title": "Goya 58 Renovation", "subtitle": "home, Madrid", "body": [{"type": "p", "text": "Full renovation of a home in Madrid: living room, dining room, study, bedroom and entrance, with its furniture and its budget."}]},
   "nuevo-amanecer": {"subtitle": "country house condominium, Peru", "body": [{"type": "p", "text": "Country house condominium for Hernando Del Prado: subdivision, three house types from 84 to 187 m², entrance gate, pool and common area."}, {"type": "p", "text": "A walled enclave with tree-lined streets between single-storey houses, meant for green to grow inside a dry landscape."}]},
   "areas-comunes-junin": {"subtitle": "lobbies and pool of an apartment building, Barranco, Lima", "body": [{"type": "p", "text": "Preliminary study to renovate the common areas of a building in Barranco: the two lobbies and the pool terrace."}, {"type": "p", "text": "From the survey and 3D model of the building to an analysis of its current state and a preliminary proposal: new pergola, finishes, furniture and lighting."}, {"type": "p", "text": "The pergola is a row of timber frames with arched columns: the joists spread the roof's weight onto the beams, and each arch carries it down to its footing."}]},

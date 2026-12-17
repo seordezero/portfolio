@@ -996,3 +996,11 @@ p { margin: 1rem 0; max-width: 68ch; }
   .lightbox__figure img { max-width: 90vw; max-height: 80vh; }
   .lightbox__video { max-width: 90vw; max-height: 80vh; }
 }
+
+/* Project pages: two margins inside the page. Text keeps to the inner one (8% each side); images may reach the outer
+   one (5%) but need not fill it. */
+@media (min-width: 901px) {
+  .project { padding-inline: 8cqi; }
+  .project .photos { margin-inline: -3cqi; }
+  .project .photos .photos__note { margin-left: 3cqi; }
+}
